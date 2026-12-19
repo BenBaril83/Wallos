@@ -84,6 +84,9 @@ $i18n = [
     "end_date" => "종료 날짜",
     "end_date_info" => "선택 사항. 이 날 이후 구독이 비활성화되며, 이후의 결제는 계산되지 않습니다.",
     "end_date_before_start" => "종료 날짜는 시작 날짜보다 이전일 수 없습니다.",
+    "end_date_reminder" => "종료 알림",
+    "no_reminder" => "알리지 않음",
+    "on_end_date" => "종료일 당일",
     "inactive" => "구독 비활성화",
     "replaced_with" => "다음 구독으로 대체됨",
     "none" => "없음",
@@ -623,6 +626,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s님, 다음 구독이 해지될 예정입니다:",
     "notification_cancellation_line" => "%s: %s",
     "wallos_cancellation_notification" => "Wallos 해지 알림",
+    "notification_ending_intro" => "다음 구독이 곧 종료됩니다:",
+    "notification_ending_intro_named" => "%s님, 다음 구독이 곧 종료됩니다:",
+    "notification_ending_line" => "%1\$s (%2\$s) 구독이 %3\$s에 종료됩니다",
+    "wallos_ending_notification" => "Wallos 구독 종료 알림",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "인스턴스 알림",

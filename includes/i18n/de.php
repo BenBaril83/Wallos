@@ -82,6 +82,9 @@ $i18n = [
     "end_date" => "Enddatum",
     "end_date_info" => "Optional. Das Abonnement wird nach diesem Tag deaktiviert, spätere Zahlungen werden nicht berücksichtigt.",
     "end_date_before_start" => "Das Enddatum darf nicht vor dem Startdatum liegen.",
+    "end_date_reminder" => "Erinnerung an Enddatum",
+    "no_reminder" => "Nicht erinnern",
+    "on_end_date" => "Am Enddatum",
     "inactive" => "Abonnement deaktivieren",
     "replaced_with" => "Ersetzt durch",
     "none" => "Keine",
@@ -619,6 +622,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, die folgenden Abos stehen zur Kündigung an:",
     "notification_cancellation_line" => "%s für %s",
     "wallos_cancellation_notification" => "Wallos Kündigungsbenachrichtigung",
+    "notification_ending_intro" => "Die folgenden Abonnements enden bald:",
+    "notification_ending_intro_named" => "%s, die folgenden Abonnements enden bald:",
+    "notification_ending_line" => "%1\$s (%2\$s) endet am %3\$s",
+    "wallos_ending_notification" => "Wallos Benachrichtigung: Abonnement endet",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Benachrichtigungen der Instanz",

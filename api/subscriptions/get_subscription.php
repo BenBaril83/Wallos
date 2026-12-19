@@ -39,6 +39,7 @@ Example response:
     "cancelation_date": null,
     "cancellation_date": "",
     "end_date": null,
+    "end_date_notify_days": null,
     "category_name": "Entertainment",
     "category_ids": [3],
     "category_names": ["Entertainment"],

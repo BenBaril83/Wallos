@@ -223,3 +223,44 @@ function wallos_disable_ended_subscriptions($db, DateTimeInterface $today)
 
     return $db->changes();
 }
+
+/** How long before its end date a subscription can be set to send a reminder. */
+const WALLOS_END_DATE_NOTIFY_MAX_DAYS = 180;
+
+/** The reminder setting to save: days before the end date, or null for no reminder. */
+function wallos_end_date_notify_days($days, $endDate)
+{
+    if (wallos_end_date($endDate) === null || $days === null || $days === '') {
+        return null;
+    }
+    if (is_string($days) && !preg_match('/^[0-9]+$/D', $days)) {
+        return null;
+    }
+    if (!is_int($days) && !is_string($days)) {
+        return null;
+    }
+    $days = (int) $days;
+
+    return $days <= WALLOS_END_DATE_NOTIFY_MAX_DAYS ? $days : null;
+}
+
+/** Active subscriptions of a user whose end date reminder is due today. */
+function wallos_subscriptions_ending_notice_due($db, $userId, DateTimeInterface $today)
+{
+    $stmt = $db->prepare("SELECT * FROM subscriptions
+        WHERE user_id = :userId AND inactive = 0 AND cycle != 5
+          AND end_date IS NOT NULL AND end_date != '' AND end_date_notify_days IS NOT NULL
+          AND end_date_notify_days >= 0
+          AND date(end_date, '-' || end_date_notify_days || ' days') = :today
+        ORDER BY payer_user_id ASC");
+    $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
+    $stmt->bindValue(':today', $today->format('Y-m-d'), SQLITE3_TEXT);
+    $result = $stmt->execute();
+
+    $rows = [];
+    while ($result && ($row = $result->fetchArray(SQLITE3_ASSOC))) {
+        $rows[] = $row;
+    }
+
+    return $rows;
+}

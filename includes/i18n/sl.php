@@ -82,6 +82,9 @@ $i18n = [
     "end_date" => "Datum konca",
     "end_date_info" => "Neobvezno. Naročnina se po tem dnevu onemogoči, poznejša plačila pa se ne upoštevajo.",
     "end_date_before_start" => "Datum konca ne more biti pred datumom začetka.",
+    "end_date_reminder" => "Opomnik o koncu",
+    "no_reminder" => "Ne opomni me",
+    "on_end_date" => "Na datum konca",
     "inactive" => "Onemogoči naročnino",
     "replaced_with" => "Zamenjano z",
     "none" => "brez",
@@ -622,6 +625,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, naslednje naročnine bodo kmalu preklicane:",
     "notification_cancellation_line" => "%s za %s",
     "wallos_cancellation_notification" => "Obvestilo o preklicu Wallos",
+    "notification_ending_intro" => "Naslednje naročnine se kmalu iztečejo:",
+    "notification_ending_intro_named" => "%s, naslednje naročnine se kmalu iztečejo:",
+    "notification_ending_line" => "%1\$s (%2\$s) se izteče %3\$s",
+    "wallos_ending_notification" => "Obvestilo Wallos o izteku naročnine",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Obvestila namestitve",

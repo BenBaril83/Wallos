@@ -82,6 +82,9 @@ $i18n = [
     "end_date" => "Ημερομηνία λήξης",
     "end_date_info" => "Προαιρετικό. Η συνδρομή απενεργοποιείται μετά από αυτήν την ημέρα και καμία μεταγενέστερη πληρωμή δεν υπολογίζεται.",
     "end_date_before_start" => "Η ημερομηνία λήξης δεν μπορεί να είναι πριν από την ημερομηνία έναρξης.",
+    "end_date_reminder" => "Υπενθύμιση λήξης",
+    "no_reminder" => "Να μη μου γίνει υπενθύμιση",
+    "on_end_date" => "Την ημερομηνία λήξης",
     "inactive" => "Απενεργοποίηση συνδρομής",
     "replaced_with" => "Αντικαταστάθηκε με",
     "none" =>  "Κανένα",
@@ -622,6 +625,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, οι παρακάτω συνδρομές πρόκειται να ακυρωθούν:",
     "notification_cancellation_line" => "%s για %s",
     "wallos_cancellation_notification" => "Ειδοποίηση ακύρωσης Wallos",
+    "notification_ending_intro" => "Οι παρακάτω συνδρομές λήγουν σύντομα:",
+    "notification_ending_intro_named" => "%s, οι παρακάτω συνδρομές λήγουν σύντομα:",
+    "notification_ending_line" => "Η συνδρομή %1\$s (%2\$s) λήγει στις %3\$s",
+    "wallos_ending_notification" => "Ειδοποίηση λήξης συνδρομής Wallos",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Ειδοποιήσεις εγκατάστασης",

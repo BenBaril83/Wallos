@@ -82,6 +82,9 @@ $i18n = [
     "end_date" => "Data de finalització",
     "end_date_info" => "Opcional. La subscripció es desactiva després d'aquest dia i no es compta cap pagament posterior.",
     "end_date_before_start" => "La data de finalització no pot ser anterior a la data d'inici.",
+    "end_date_reminder" => "Recordatori de finalització",
+    "no_reminder" => "No m'ho recordis",
+    "on_end_date" => "A la data de finalització",
     "inactive" => "Desactivar Subscripció",
     "replaced_with" => "Reemplaçada amb",
     "none" => "Cap",
@@ -623,6 +626,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, les subscripcions següents han de cancel·lar-se:",
     "notification_cancellation_line" => "%s per %s",
     "wallos_cancellation_notification" => "Notificació de cancel·lació de Wallos",
+    "notification_ending_intro" => "Les subscripcions següents finalitzen aviat:",
+    "notification_ending_intro_named" => "%s, les subscripcions següents finalitzen aviat:",
+    "notification_ending_line" => "%1\$s (%2\$s) finalitza el %3\$s",
+    "wallos_ending_notification" => "Notificació de finalització de subscripció de Wallos",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Notificacions de la instal·lació",

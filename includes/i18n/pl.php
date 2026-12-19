@@ -82,6 +82,9 @@ $i18n = [
     "end_date" => "Data zakończenia",
     "end_date_info" => "Opcjonalnie. Subskrypcja zostanie wyłączona po tym dniu, a późniejsze płatności nie będą liczone.",
     "end_date_before_start" => "Data zakończenia nie może być wcześniejsza niż data rozpoczęcia.",
+    "end_date_reminder" => "Przypomnienie o zakończeniu",
+    "no_reminder" => "Nie przypominaj",
+    "on_end_date" => "W dniu zakończenia",
     "inactive" => "Wyłącz subskrypcję",
     "replaced_with" => "Zastąpione przez",
     "none" => "Brak",
@@ -622,6 +625,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, poniższe subskrypcje mają zostać anulowane:",
     "notification_cancellation_line" => "%s za %s",
     "wallos_cancellation_notification" => "Powiadomienie o anulowaniu Wallos",
+    "notification_ending_intro" => "Następujące subskrypcje wkrótce się kończą:",
+    "notification_ending_intro_named" => "%s, następujące subskrypcje wkrótce się kończą:",
+    "notification_ending_line" => "%1\$s (%2\$s) kończy się %3\$s",
+    "wallos_ending_notification" => "Powiadomienie Wallos o zakończeniu subskrypcji",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Powiadomienia instancji",

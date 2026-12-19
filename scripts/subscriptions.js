@@ -182,6 +182,7 @@ function resetForm() {
     closeMultiSelect(id);
   });
   toggleOneTimeCycleUI(false);
+  toggleEndDateReminder();
   closeLogoSearch();
   const deleteButton = document.querySelector("#deletesub");
   deleteButton.style = 'display: none';
@@ -245,6 +246,9 @@ function fillEditFormFields(subscription) {
   cancellationDate.value = subscription.cancellation_date;
   const endDate = document.querySelector("#end_date");
   endDate.value = subscription.end_date ?? "";
+  const endDateNotifyDays = document.querySelector("#end_date_notify_days");
+  endDateNotifyDays.value = subscription.end_date_notify_days ?? "";
+  toggleEndDateReminder();
 
   const notes = document.querySelector("#notes");
   notes.value = subscription.notes;
@@ -1516,6 +1520,15 @@ function toggleOneTimeCycleUI(isOneTime) {
     if (notifyDaysCancellationGroup) notifyDaysCancellationGroup.style.display = '';
     if (endDateGroup) endDateGroup.style.display = '';
     if (notificationsCheckbox) notificationsCheckbox.disabled = false;
+  }
+}
+
+// The end date reminder only means something once there is an end date.
+function toggleEndDateReminder() {
+  const endDate = document.querySelector("#end_date");
+  const reminder = document.querySelector("#end_date_notify_days");
+  if (endDate && reminder) {
+    reminder.disabled = endDate.value === "";
   }
 }
 

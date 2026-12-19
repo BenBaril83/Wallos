@@ -28,6 +28,7 @@ wallos_test('every language has the notification keys', function () {
         'notification_renewals_intro', 'notification_renewals_intro_named', 'notification_subscription_line',
         'notification_due_today', 'notification_due_tomorrow', 'notification_due_in_days',
         'notification_cancellation_intro', 'notification_cancellation_intro_named', 'notification_cancellation_line',
+        'wallos_ending_notification', 'notification_ending_intro', 'notification_ending_intro_named', 'notification_ending_line',
     ];
     $missing = [];
     foreach (glob(WALLOS_ROOT . '/includes/i18n/*.php') as $file) {
@@ -53,6 +54,8 @@ wallos_test('the translated notification formats keep their placeholders', funct
         'notification_due_in_days' => ['%d' => 1],
         'notification_cancellation_intro_named' => ['%s' => 1],
         'notification_cancellation_line' => ['%s' => 2],
+        'notification_ending_intro_named' => ['%s' => 1],
+        'notification_ending_line' => ['%1$s' => 1, '%2$s' => 1, '%3$s' => 1],
     ];
     $broken = [];
     foreach (glob(WALLOS_ROOT . '/includes/i18n/*.php') as $file) {

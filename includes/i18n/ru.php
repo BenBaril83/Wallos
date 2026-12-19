@@ -82,6 +82,9 @@ $i18n = [
     "end_date" => "Дата окончания",
     "end_date_info" => "Необязательно. После этого дня подписка будет отключена, а последующие платежи не учитываются.",
     "end_date_before_start" => "Дата окончания не может быть раньше даты начала.",
+    "end_date_reminder" => "Напоминание об окончании",
+    "no_reminder" => "Не напоминать",
+    "on_end_date" => "В день окончания",
     "inactive" => "Отключить подписку",
     "replaced_with" => "Заменена на",
     "none" => "Нет",
@@ -622,6 +625,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, следующие подписки скоро будут отменены:",
     "notification_cancellation_line" => "%s за %s",
     "wallos_cancellation_notification" => "Уведомление об отмене Wallos",
+    "notification_ending_intro" => "Следующие подписки скоро закончатся:",
+    "notification_ending_intro_named" => "%s, следующие подписки скоро закончатся:",
+    "notification_ending_line" => "%1\$s (%2\$s) заканчивается %3\$s",
+    "wallos_ending_notification" => "Уведомление Wallos об окончании подписки",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Уведомления экземпляра",

@@ -82,6 +82,9 @@ $i18n = [
     "end_date" => "Bitiş Tarihi",
     "end_date_info" => "İsteğe bağlı. Abonelik bu günden sonra devre dışı bırakılır ve sonraki ödemeler hesaba katılmaz.",
     "end_date_before_start" => "Bitiş tarihi başlangıç tarihinden önce olamaz.",
+    "end_date_reminder" => "Bitiş Hatırlatıcısı",
+    "no_reminder" => "Hatırlatma",
+    "on_end_date" => "Bitiş tarihinde",
     "inactive" => "Aboneliği Devre Dışı Bırak",
     "replaced_with" => "Şununla değiştirildi",
     "none" => "Yok",
@@ -622,6 +625,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, aşağıdaki aboneliklerin iptal zamanı geldi:",
     "notification_cancellation_line" => "%s: %s",
     "wallos_cancellation_notification" => "Wallos iptal bildirimi",
+    "notification_ending_intro" => "Aşağıdaki abonelikler yakında sona eriyor:",
+    "notification_ending_intro_named" => "%s, aşağıdaki abonelikler yakında sona eriyor:",
+    "notification_ending_line" => "%1\$s (%2\$s) %3\$s tarihinde sona eriyor",
+    "wallos_ending_notification" => "Wallos Abonelik Sona Erme Bildirimi",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Örnek bildirimleri",

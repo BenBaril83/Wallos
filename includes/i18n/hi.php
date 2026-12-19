@@ -87,6 +87,9 @@ $i18n = [
     "end_date" => "समाप्ति की तारीख",
     "end_date_info" => "वैकल्पिक। इस दिन के बाद सदस्यता निष्क्रिय कर दी जाती है, और उसके बाद का कोई भुगतान नहीं गिना जाता।",
     "end_date_before_start" => "समाप्ति की तारीख शुरू होने की तारीख से पहले नहीं हो सकती।",
+    "end_date_reminder" => "समाप्ति अनुस्मारक",
+    "no_reminder" => "मुझे याद न दिलाएँ",
+    "on_end_date" => "समाप्ति की तारीख पर",
     "inactive" => "सब्सक्रिप्शन बंद करें",
     "replaced_with" => "इससे बदला गया",
     "none" => "कोई नहीं",
@@ -620,6 +623,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, ये सब्सक्रिप्शन रद्द होने वाले हैं:",
     "notification_cancellation_line" => "%s के लिए %s",
     "wallos_cancellation_notification" => "Wallos रद्दीकरण सूचना",
+    "notification_ending_intro" => "निम्नलिखित सदस्यताएँ जल्द समाप्त हो रही हैं:",
+    "notification_ending_intro_named" => "%s, निम्नलिखित सदस्यताएँ जल्द समाप्त हो रही हैं:",
+    "notification_ending_line" => "%1\$s (%2\$s) %3\$s को समाप्त होगी",
+    "wallos_ending_notification" => "Wallos सदस्यता समाप्ति सूचना",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "इंस्टेंस की सूचनाएं",

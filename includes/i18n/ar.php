@@ -84,6 +84,9 @@ $i18n = [
     "end_date" => "تاريخ الانتهاء",
     "end_date_info" => "اختياري. يتم تعطيل الاشتراك بعد هذا اليوم، ولا تُحتسب أي دفعة بعده.",
     "end_date_before_start" => "لا يمكن أن يكون تاريخ الانتهاء قبل تاريخ البدء.",
+    "end_date_reminder" => "تذكير بتاريخ الانتهاء",
+    "no_reminder" => "لا تذكرني",
+    "on_end_date" => "في تاريخ الانتهاء",
     "inactive" => "تعطيل الاشتراك",
     "replaced_with" => "استُبدل بـ",
     "none" => "لا يوجد",
@@ -623,6 +626,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s، الاشتراكات التالية مستحقة للإلغاء:",
     "notification_cancellation_line" => "%s: %s",
     "wallos_cancellation_notification" => "إشعار إلغاء Wallos",
+    "notification_ending_intro" => "الاشتراكات التالية ستنتهي قريبًا:",
+    "notification_ending_intro_named" => "%s، الاشتراكات التالية ستنتهي قريبًا:",
+    "notification_ending_line" => "%1\$s (%2\$s) ينتهي في %3\$s",
+    "wallos_ending_notification" => "إشعار انتهاء اشتراك Wallos",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "إشعارات النسخة",

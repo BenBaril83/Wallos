@@ -215,7 +215,19 @@ function renderSubscriptionDetails(subscription) {
   const endDateItem = document.querySelector('#details-end-date-item');
   if (subscription.end_date) {
     endDateItem.classList.remove('hide');
-    document.querySelector('#details-end-date').textContent = detailsFormatDate(subscription.end_date);
+    let endDateText = detailsFormatDate(subscription.end_date);
+    const reminderDays = subscription.end_date_notify_days;
+    if (reminderDays !== null && reminderDays !== undefined && reminderDays !== '') {
+      const days = Number(reminderDays);
+      if (days === 0) {
+        endDateText += ` · ${strings.on_end_date}`;
+      } else if (days === 1) {
+        endDateText += ` · 1 ${strings.day_before}`;
+      } else {
+        endDateText += ` · ${days} ${strings.days_before}`;
+      }
+    }
+    document.querySelector('#details-end-date').textContent = endDateText;
   } else {
     endDateItem.classList.add('hide');
   }

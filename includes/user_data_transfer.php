@@ -142,6 +142,7 @@ function wallos_export_user_data($db, $userId, $logoDir, $embedImages = true)
             'start_date' => wallos_data_date($row['start_date']),
             'cancellation_date' => wallos_data_date($row['cancellation_date']),
             'end_date' => wallos_data_date($row['end_date']),
+            'end_date_notify_days' => $row['end_date_notify_days'] === null ? null : (int) $row['end_date_notify_days'],
             'paid_at' => wallos_data_date($row['paid_at']),
             'auto_renew' => (bool) $row['auto_renew'],
             'inactive' => (bool) $row['inactive'],
@@ -516,6 +517,7 @@ function wallos_import_records($db, $userId, array $data, $logoDir, array &$writ
         $days = $subscription['notify_days_before'] ?? null;
         $textColor = $subscription['logo_text_color'] ?? null;
         $startDate = wallos_import_optional_date($subscription, 'start_date', $where);
+        $endDate = $cycle === 5 ? null : wallos_import_optional_date($subscription, 'end_date', $where);
 
         $newId = wallos_import_insert($db, 'subscriptions', [
             'name' => $name,
@@ -528,7 +530,8 @@ function wallos_import_records($db, $userId, array $data, $logoDir, array &$writ
                 ?? wallos_anchor_date($startDate, $next, $cycle, $frequency),
             'start_date' => $startDate,
             'cancellation_date' => wallos_import_optional_date($subscription, 'cancellation_date', $where),
-            'end_date' => $cycle === 5 ? null : wallos_import_optional_date($subscription, 'end_date', $where),
+            'end_date' => $endDate,
+            'end_date_notify_days' => wallos_end_date_notify_days($subscription['end_date_notify_days'] ?? null, $endDate),
             'paid_at' => wallos_import_optional_date($subscription, 'paid_at', $where),
             'auto_renew' => $cycle !== 5 && ($subscription['auto_renew'] ?? true) ? 1 : 0,
             'inactive' => !empty($subscription['inactive']) ? 1 : 0,

@@ -32,6 +32,8 @@ For 'add' and 'edit' actions (all optional for 'edit'):
 - cancellation_date: the cancellation date (YYYY-MM-DD).
 - end_date: the last day the subscription runs (YYYY-MM-DD), empty for none. Not before start_date; ignored for one-time
   payments. Once it has passed the subscription is disabled, and payments after it are not counted.
+- end_date_notify_days: days before end_date to send a reminder that the subscription is ending (integer 0-180,
+  0 for on the end date), empty for no reminder. Ignored without an end_date.
 - replacement_subscription_id: the ID of the replacement subscription (integer).
 
 It returns a JSON object with the following properties:
@@ -413,6 +415,7 @@ switch ($action) {
             $cancellationDate = null;
         }
         $endDate = $_POST['end_date'] ?? null;
+        $endDateNotifyDays = $_POST['end_date_notify_days'] ?? null;
 
         $replacementSubscriptionId = $_POST['replacement_subscription_id'] ?? null;
         if ($replacementSubscriptionId === '0' || $replacementSubscriptionId === 0 || $replacementSubscriptionId === '' || $inactive === 0) {
@@ -485,6 +488,7 @@ switch ($action) {
         if (wallos_subscription_ended($endDate, new DateTime('today'))) {
             $inactive = 1;
         }
+        $endDateNotifyDays = wallos_end_date_notify_days($endDateNotifyDays, $endDate);
 
         // Validate Foreign Keys
         // Currency
@@ -584,12 +588,12 @@ switch ($action) {
                             name, logo, price, currency_id, next_payment, cycle, frequency, notes,
                             payment_method_id, payer_user_id, category_id, notify, inactive, url,
                             notify_days_before, user_id, cancellation_date, replacement_subscription_id,
-                            auto_renew, start_date, logo_text_color, logo_variant, folder_id, end_date
+                            auto_renew, start_date, logo_text_color, logo_variant, folder_id, end_date, end_date_notify_days
                         ) VALUES (
                             :name, :logo, :price, :currencyId, :nextPayment, :cycle, :frequency, :notes,
                             :paymentMethodId, :payerUserId, :categoryId, :notify, :inactive, :url,
                             :notifyDaysBefore, :userId, :cancellationDate, :replacement_subscription_id,
-                            :autoRenew, :startDate, :logoTextColor, :logoVariant, :folderId, :endDate
+                            :autoRenew, :startDate, :logoTextColor, :logoVariant, :folderId, :endDate, :endDateNotifyDays
                         )";
         $stmtInsert = $db->prepare($sqlInsert);
         $stmtInsert->bindParam(':name', $name, SQLITE3_TEXT);
@@ -616,6 +620,7 @@ switch ($action) {
         $stmtInsert->bindParam(':startDate', $startDate, SQLITE3_TEXT);
         $stmtInsert->bindParam(':folderId', $folderId, SQLITE3_INTEGER);
         $stmtInsert->bindParam(':endDate', $endDate, SQLITE3_TEXT);
+        $stmtInsert->bindParam(':endDateNotifyDays', $endDateNotifyDays, SQLITE3_INTEGER);
 
         if ($stmtInsert->execute()) {
             $newSubscriptionId = $db->lastInsertRowID();
@@ -752,6 +757,11 @@ switch ($action) {
             $endDate = $_POST['end_date'];
         }
 
+        $endDateNotifyDays = $subscription['end_date_notify_days'] ?? null;
+        if (isset($_POST['end_date_notify_days'])) {
+            $endDateNotifyDays = $_POST['end_date_notify_days'];
+        }
+
         $replacementSubscriptionId = $subscription['replacement_subscription_id'];
         if (isset($_POST['replacement_subscription_id'])) {
             $replacementSubscriptionId = ($_POST['replacement_subscription_id'] === '' || $_POST['replacement_subscription_id'] === '0' || $_POST['replacement_subscription_id'] === 0) ? null : intval($_POST['replacement_subscription_id']);
@@ -814,6 +824,7 @@ switch ($action) {
         if (wallos_subscription_ended($endDate, new DateTime('today'))) {
             $inactive = 1;
         }
+        $endDateNotifyDays = wallos_end_date_notify_days($endDateNotifyDays, $endDate);
 
         // Validate Foreign Keys
         // Currency
@@ -946,7 +957,8 @@ switch ($action) {
                             cancellation_date = :cancellationDate,
                             replacement_subscription_id = :replacement_subscription_id,
                             folder_id = :folderId,
-                            end_date = :endDate
+                            end_date = :endDate,
+                            end_date_notify_days = :endDateNotifyDays
                        WHERE id = :id AND user_id = :userId";
 
         $stmtUpdate = $db->prepare($sqlUpdate);
@@ -973,6 +985,7 @@ switch ($action) {
         $stmtUpdate->bindParam(':replacement_subscription_id', $replacementSubscriptionId, SQLITE3_INTEGER);
         $stmtUpdate->bindParam(':folderId', $folderId, SQLITE3_INTEGER);
         $stmtUpdate->bindParam(':endDate', $endDate, SQLITE3_TEXT);
+        $stmtUpdate->bindParam(':endDateNotifyDays', $endDateNotifyDays, SQLITE3_INTEGER);
         $stmtUpdate->bindParam(':id', $subscriptionId, SQLITE3_INTEGER);
         $stmtUpdate->bindParam(':userId', $userId, SQLITE3_INTEGER);
 

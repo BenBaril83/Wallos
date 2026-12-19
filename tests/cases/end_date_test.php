@@ -133,3 +133,92 @@ wallos_test('end date: clone, data export and import keep it', function () {
     wallos_import_user_data($db, 2, json_encode($export), $dir);
     assert_same('2027-12-31', $db->querySingle("SELECT end_date FROM subscriptions WHERE user_id = 2 AND name = 'Contract'"), 'imported');
 });
+
+wallos_test('end date reminder: the setting is kept only with an end date and in range', function () {
+    assert_same(7, wallos_end_date_notify_days('7', '2027-06-30'), 'days before');
+    assert_same(0, wallos_end_date_notify_days(0, '2027-06-30'), 'on the end date');
+    assert_same(null, wallos_end_date_notify_days('', '2027-06-30'), 'empty is no reminder');
+    assert_same(null, wallos_end_date_notify_days('7', null), 'no end date, no reminder');
+    assert_same(null, wallos_end_date_notify_days('-1', '2027-06-30'), 'negative refused');
+    assert_same(null, wallos_end_date_notify_days('181', '2027-06-30'), 'too far ahead refused');
+    assert_same(null, wallos_end_date_notify_days('7 days', '2027-06-30'), 'not a number refused');
+});
+
+wallos_test('end date reminder: due on the day its notice period starts', function () {
+    $db = wallos_test_open_database();
+    wallos_test_create_user($db, 1, 'alice');
+    wallos_test_create_user($db, 2, 'bob');
+    $eur = wallos_test_currency_id(1, 0);
+    $db->exec("INSERT INTO subscriptions (user_id, name, price, currency_id, next_payment, cycle, frequency, inactive, end_date, end_date_notify_days) VALUES
+        (1, 'Week ahead',    1, $eur, '2027-06-01', 3, 1, 0, '2027-06-30', 7),
+        (1, 'Today',         1, $eur, '2027-06-01', 3, 1, 0, '2027-06-23', 0),
+        (1, 'Across month',  1, $eur, '2027-06-01', 3, 1, 0, '2027-07-03', 10),
+        (1, 'Not yet',       1, $eur, '2027-06-01', 3, 1, 0, '2027-06-30', 6),
+        (1, 'No reminder',   1, $eur, '2027-06-01', 3, 1, 0, '2027-06-30', NULL),
+        (1, 'Disabled',      1, $eur, '2027-06-01', 3, 1, 1, '2027-06-30', 7),
+        (2, 'Other user',    1, $eur, '2027-06-01', 3, 1, 0, '2027-06-30', 7)");
+
+    $names = array_column(wallos_subscriptions_ending_notice_due($db, 1, new DateTime('2027-06-23 14:00')), 'name');
+    sort($names);
+    assert_same(['Across month', 'Today', 'Week ahead'], $names, 'only the reminders due today, for this user');
+});
+
+wallos_test('end date reminder: the notification lists ending subscriptions with their end date', function () {
+    $source = file_get_contents(WALLOS_ROOT . '/endpoints/cronjobs/sendcancellationnotifications.php');
+    $start = strpos($source, '/**');
+    $end = strpos($source, 'while ($userToNotify');
+    assert_true($start !== false && $end > $start, 'message helpers found');
+    if (!function_exists('buildCancellationMessage')) {
+        eval(substr($source, $start, $end - $start));
+    }
+
+    global $i18n;
+    $previous = $i18n;
+    require WALLOS_ROOT . '/includes/i18n/en.php';
+    require_once WALLOS_ROOT . '/includes/i18n/getlang.php';
+    try {
+        $cancel = ['name' => 'Netflix', 'price' => '10€', 'date' => '2027-06-01', 'kind' => 'cancellation'];
+        $ending = ['name' => 'Gym', 'price' => '30€', 'date' => '2027-06-30', 'kind' => 'ending'];
+
+        $message = buildCancellationMessage('Ana', [$ending]);
+        assert_contains('Ana, the following subscriptions are ending soon:', $message, 'named intro');
+        assert_contains('Gym (30€) ends on 2027-06-30', $message, 'end date in the line');
+        assert_not_contains('cancellation', $message, 'no cancellation section');
+        assert_same('Wallos Subscription Ending Notification', cancellationEmailSubject([$ending]), 'ending subject');
+
+        $both = buildCancellationMessage('', [$cancel, $ending]);
+        assert_contains("up for cancellation:\nNetflix for 10€", $both, 'cancellation section kept');
+        assert_contains("ending soon:\nGym (30€) ends on 2027-06-30", $both, 'ending section added');
+        assert_same('Wallos Notification', cancellationEmailSubject([$cancel, $ending]), 'mixed subject');
+        assert_same('Wallos Cancellation Notification', cancellationEmailSubject([$cancel]), 'cancellation subject unchanged');
+    } finally {
+        $i18n = $previous;
+    }
+});
+
+wallos_test('end date reminder: the API, export and import keep it', function () {
+    [$file, $db] = wallos_api_fixture();
+    $days = fn($id) => $db->querySingle("SELECT end_date_notify_days FROM subscriptions WHERE id = $id");
+    $future = (new DateTime('today'))->modify('+1 year')->format('Y-m-d');
+
+    $id = wallos_api_add_subscription($file, ['end_date' => $future, 'end_date_notify_days' => '14']);
+    assert_same(14, $days($id), 'saved on add');
+
+    $edit = ['api_key' => 'key-alice', 'action' => 'edit', 'id' => $id];
+    wallos_api_call($file, 'subscriptions/set_subscriptions.php', $edit + ['price' => '11']);
+    assert_same(14, $days($id), 'kept through an unrelated edit');
+    wallos_api_call($file, 'subscriptions/set_subscriptions.php', $edit + ['end_date_notify_days' => '']);
+    assert_same(null, $days($id), 'cleared');
+    wallos_api_call($file, 'subscriptions/set_subscriptions.php', $edit + ['end_date_notify_days' => '0']);
+    assert_same(0, $days($id), 'on the end date');
+    wallos_api_call($file, 'subscriptions/set_subscriptions.php', $edit + ['end_date' => '']);
+    assert_same(null, $days($id), 'dropped with the end date');
+
+    $db->exec("UPDATE subscriptions SET end_date = '$future', end_date_notify_days = 3 WHERE id = $id");
+    $dir = WALLOS_TEST_TMP . '/end-date-' . uniqid('', true);
+    mkdir($dir, 0700, true);
+    $export = wallos_export_user_data($db, 1, $dir);
+    assert_same(3, $export['subscriptions'][0]['end_date_notify_days'] ?? null, 'exported');
+    wallos_import_user_data($db, 2, json_encode($export), $dir);
+    assert_same(3, $db->querySingle('SELECT end_date_notify_days FROM subscriptions WHERE user_id = 2'), 'imported');
+});

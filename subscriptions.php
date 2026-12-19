@@ -547,10 +547,29 @@ $subscriptionsView = (isset($_COOKIE['subscriptionsView']) && $_COOKIE['subscrip
     </div>
 
     <div class="form-group" id="end-date-group">
-      <label for="end_date"><?= translate('end_date', $i18n) ?></label>
-      <div class="date-wrapper">
-        <input type="date" id="end_date" name="end_date" autocomplete="off"
-          title="<?= translate('end_date_info', $i18n) ?>">
+      <div class="inline">
+        <div class="split50">
+          <label for="end_date"><?= translate('end_date', $i18n) ?></label>
+          <div class="date-wrapper">
+            <input type="date" id="end_date" name="end_date" autocomplete="off"
+              title="<?= translate('end_date_info', $i18n) ?>" onchange="toggleEndDateReminder()">
+          </div>
+        </div>
+        <div class="split50">
+          <label for="end_date_notify_days"><?= translate('end_date_reminder', $i18n) ?></label>
+          <select id="end_date_notify_days" name="end_date_notify_days" disabled>
+            <option value=""><?= translate('no_reminder', $i18n) ?></option>
+            <option value="0"><?= translate('on_end_date', $i18n) ?></option>
+            <option value="1">1 <?= translate('day_before', $i18n) ?></option>
+            <?php
+            for ($i = 2; $i <= 180; $i++) {
+              ?>
+              <option value="<?= $i ?>" <?= $i === 7 ? 'selected' : '' ?>><?= $i ?> <?= translate('days_before', $i18n) ?></option>
+              <?php
+            }
+            ?>
+          </select>
+        </div>
       </div>
     </div>
 

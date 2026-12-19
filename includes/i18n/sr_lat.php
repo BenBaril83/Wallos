@@ -82,6 +82,9 @@ $i18n = [
     "end_date" => "Datum završetka",
     "end_date_info" => "Opciono. Pretplata se onemogućava nakon ovog dana, a kasnija plaćanja se ne računaju.",
     "end_date_before_start" => "Datum završetka ne može biti pre datuma početka.",
+    "end_date_reminder" => "Podsetnik o završetku",
+    "no_reminder" => "Ne podsećaj me",
+    "on_end_date" => "Na datum završetka",
     "inactive" => "Onemogući pretplatu",
     "replaced_with" => "Zamenjeno sa",
     "none" => "Nijedna",
@@ -622,6 +625,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, sledeće pretplate će uskoro biti otkazane:",
     "notification_cancellation_line" => "%s za %s",
     "wallos_cancellation_notification" => "Wallos obaveštenje o otkazivanju",
+    "notification_ending_intro" => "Sledeće pretplate uskoro ističu:",
+    "notification_ending_intro_named" => "%s, sledeće pretplate uskoro ističu:",
+    "notification_ending_line" => "%1\$s (%2\$s) ističe %3\$s",
+    "wallos_ending_notification" => "Wallos obaveštenje o isteku pretplate",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Obaveštenja instance",

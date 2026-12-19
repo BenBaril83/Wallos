@@ -264,6 +264,8 @@ if ($endDate === '' || $cycle === 5) {
 if (wallos_subscription_ended($endDate, new DateTime('today'))) {
     $inactive = true;
 }
+// Days before the end date to send a reminder, null for none.
+$endDateNotifyDays = wallos_end_date_notify_days($_POST['end_date_notify_days'] ?? null, $endDate);
 $replacementSubscriptionId = $_POST['replacement_subscription_id'];
 
 if ($replacementSubscriptionId == 0 || $inactive == 0) {
@@ -395,12 +397,12 @@ if (!$isEdit) {
                         name, logo, price, currency_id, next_payment, cycle, frequency, notes,
                         payment_method_id, payer_user_id, category_id, folder_id, notify, inactive, url,
                         notify_days_before, user_id, cancellation_date, replacement_subscription_id,
-                        auto_renew, start_date, logo_text_color, logo_variant, end_date
+                        auto_renew, start_date, logo_text_color, logo_variant, end_date, end_date_notify_days
                     ) VALUES (
                         :name, :logo, :price, :currencyId, :nextPayment, :cycle, :frequency, :notes,
                         :paymentMethodId, :payerUserId, :categoryId, :folderId, :notify, :inactive, :url,
                         :notifyDaysBefore, :userId, :cancellationDate, :replacement_subscription_id,
-                        :autoRenew, :startDate, :logoTextColor, :logoVariant, :endDate
+                        :autoRenew, :startDate, :logoTextColor, :logoVariant, :endDate, :endDateNotifyDays
                     )";
 } else {
     $id = $_POST['id'];
@@ -440,6 +442,7 @@ if (!$isEdit) {
                         notify_days_before = :notifyDaysBefore, 
                         cancellation_date = :cancellationDate, 
                         end_date = :endDate,
+                        end_date_notify_days = :endDateNotifyDays,
                         replacement_subscription_id = :replacement_subscription_id";
 
     if ($logo != "") {
@@ -474,6 +477,7 @@ $stmt->bindParam(':url', $url, SQLITE3_TEXT);
 $stmt->bindParam(':notifyDaysBefore', $notifyDaysBefore, SQLITE3_INTEGER);
 $stmt->bindParam(':cancellationDate', $cancellationDate, SQLITE3_TEXT);
 $stmt->bindParam(':endDate', $endDate, SQLITE3_TEXT);
+$stmt->bindParam(':endDateNotifyDays', $endDateNotifyDays, SQLITE3_INTEGER);
 if ($isEdit) {
     $stmt->bindParam(':id', $id, SQLITE3_INTEGER);
 }

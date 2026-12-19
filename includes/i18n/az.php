@@ -84,6 +84,9 @@ $i18n = [
     "end_date" => "Bitmə tarixi",
     "end_date_info" => "İstəyə bağlı. Abunəlik bu gündən sonra deaktiv edilir və ondan sonrakı ödənişlər hesablanmır.",
     "end_date_before_start" => "Bitmə tarixi başlama tarixindən əvvəl ola bilməz.",
+    "end_date_reminder" => "Bitmə tarixi xatırlatması",
+    "no_reminder" => "Xatırlatma",
+    "on_end_date" => "Bitmə tarixində",
     "inactive" => "Abunəni deaktiv et",
     "replaced_with" => "Bununla əvəz olundu",
     "none" => "Yoxdur",
@@ -623,6 +626,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, aşağıdakı abunəliklərin ləğv vaxtı çatıb:",
     "notification_cancellation_line" => "%s: %s",
     "wallos_cancellation_notification" => "Wallos ləğv bildirişi",
+    "notification_ending_intro" => "Aşağıdakı abunəliklər tezliklə bitir:",
+    "notification_ending_intro_named" => "%s, aşağıdakı abunəliklər tezliklə bitir:",
+    "notification_ending_line" => "%1\$s (%2\$s) %3\$s tarixində bitir",
+    "wallos_ending_notification" => "Wallos Abunəliyin Bitməsi Bildirişi",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Quraşdırma bildirişləri",

@@ -125,6 +125,7 @@ $detailsLookups = [
     'on_due_date' => translate('on_due_date', $i18n),
     'day_before' => translate('day_before', $i18n),
     'days_before' => translate('days_before', $i18n),
+    'on_end_date' => translate('on_end_date', $i18n),
     'none' => translate('none', $i18n),
     'paid' => translate('paid', $i18n),
   ],

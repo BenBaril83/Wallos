@@ -82,6 +82,9 @@ $i18n = [
     "end_date" => "Datum ukončení",
     "end_date_info" => "Volitelné. Po tomto dni bude předplatné deaktivováno a žádná pozdější platba se nezapočítá.",
     "end_date_before_start" => "Datum ukončení nemůže být dříve než datum zahájení.",
+    "end_date_reminder" => "Připomenutí ukončení",
+    "no_reminder" => "Nepřipomínat",
+    "on_end_date" => "V den ukončení",
     "inactive" => "Zakázat předplatné",
     "replaced_with" => "Nahrazeno",
     "none" => "Nic",
@@ -623,6 +626,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, následující předplatná se blíží ke zrušení:",
     "notification_cancellation_line" => "%s za %s",
     "wallos_cancellation_notification" => "Oznámení o zrušení z Wallos",
+    "notification_ending_intro" => "Následující předplatná brzy končí:",
+    "notification_ending_intro_named" => "%s, následující předplatná brzy končí:",
+    "notification_ending_line" => "%1\$s (%2\$s) končí %3\$s",
+    "wallos_ending_notification" => "Wallos oznámení o konci předplatného",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Oznámení instalace",

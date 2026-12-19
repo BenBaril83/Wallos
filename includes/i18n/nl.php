@@ -82,6 +82,9 @@ $i18n = [
     "end_date" => "Einddatum",
     "end_date_info" => "Optioneel. Het abonnement wordt na deze dag uitgeschakeld en latere betalingen worden niet meegeteld.",
     "end_date_before_start" => "De einddatum kan niet voor de startdatum liggen.",
+    "end_date_reminder" => "Herinnering einddatum",
+    "no_reminder" => "Niet herinneren",
+    "on_end_date" => "Op de einddatum",
     "inactive" => "Abonnement uitschakelen",
     "replaced_with" => "Vervangen door",
     "none" => "Geen",
@@ -623,6 +626,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, de volgende abonnementen moeten worden opgezegd:",
     "notification_cancellation_line" => "%s voor %s",
     "wallos_cancellation_notification" => "Wallos-opzeggingsmelding",
+    "notification_ending_intro" => "De volgende abonnementen lopen binnenkort af:",
+    "notification_ending_intro_named" => "%s, de volgende abonnementen lopen binnenkort af:",
+    "notification_ending_line" => "%1\$s (%2\$s) loopt af op %3\$s",
+    "wallos_ending_notification" => "Wallos-melding: abonnement loopt af",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Instantiemeldingen",

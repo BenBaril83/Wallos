@@ -18,31 +18,61 @@ require_once __DIR__ . '/../../includes/webhook_headers.php';
 require_once __DIR__ . '/../../includes/subscription_payers.php';
 require_once __DIR__ . '/../../includes/subscription_categories.php';
 require_once __DIR__ . '/../../includes/instance_config.php';
+require_once __DIR__ . '/../../includes/payment_schedule.php';
 
 // Get all user ids
 $query = "SELECT id, username, language FROM user";
 $stmt = $db->prepare($query);
 $usersToNotify = $stmt->execute();
 
+/**
+ * One message for a payer: cancellation reminders first, then end date
+ * reminders. Each entry's 'kind' says which section it belongs to.
+ */
 function buildCancellationMessage($name, $perUser)
 {
     global $i18n;
 
-    if ($name) {
-        $message = sprintf(translate('notification_cancellation_intro_named', $i18n), $name) . "\n";
-    } else {
-        $message = translate('notification_cancellation_intro', $i18n) . "\n";
+    $sections = [
+        'cancellation' => ['notification_cancellation_intro', 'notification_cancellation_intro_named', 'notification_cancellation_line'],
+        'ending' => ['notification_ending_intro', 'notification_ending_intro_named', 'notification_ending_line'],
+    ];
+
+    $parts = [];
+    foreach ($sections as $kind => [$intro, $introNamed, $line]) {
+        $entries = array_filter($perUser, fn($subscription) => ($subscription['kind'] ?? 'cancellation') === $kind);
+        if (empty($entries)) {
+            continue;
+        }
+
+        $message = $name
+            ? sprintf(translate($introNamed, $i18n), $name) . "\n"
+            : translate($intro, $i18n) . "\n";
+        foreach ($entries as $subscription) {
+            $message .= sprintf(
+                translate($line, $i18n),
+                $subscription['name'],
+                $subscription['price'],
+                $subscription['date']
+            ) . "\n";
+        }
+        $parts[] = $message;
     }
 
-    foreach ($perUser as $subscription) {
-        $message .= sprintf(
-            translate('notification_cancellation_line', $i18n),
-            $subscription['name'],
-            $subscription['price']
-        ) . "\n";
+    return implode("\n", $parts);
+}
+
+/** The email subject for a payer's entries. */
+function cancellationEmailSubject($perUser)
+{
+    global $i18n;
+
+    $kinds = array_unique(array_map(fn($subscription) => $subscription['kind'] ?? 'cancellation', $perUser));
+    if ($kinds === ['ending']) {
+        return translate('wallos_ending_notification', $i18n);
     }
 
-    return $message;
+    return translate(count($kinds) > 1 ? 'wallos_notification' : 'wallos_cancellation_notification', $i18n);
 }
 
 while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
@@ -245,9 +275,33 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                 'date' => $rowSubscription['next_payment'],
                 'url' => $rowSubscription['url'],
                 'notes' => $rowSubscription['notes'],
+                'kind' => 'cancellation',
             ];
             // Every channel hears about it once, under the primary payer.
             // Email goes to each payer on their own address, see $notifyEmail.
+            $notify[$rowSubscription['payer_user_id']][$i] = $entry;
+            foreach ($allPayerIds as $extraPayerId) {
+                if ($extraPayerId != $rowSubscription['payer_user_id']) {
+                    $notifyOtherPayers[$extraPayerId][$i] = $entry;
+                }
+            }
+            $i++;
+        }
+
+        // Subscriptions whose end date reminder is due today, on the same channels.
+        foreach (wallos_subscriptions_ending_notice_due($db, $userId, $currentDate) as $rowSubscription) {
+            $allPayerIds = getPayersBySubscription($db, [$rowSubscription])[$rowSubscription['id']] ?? [];
+            $entry = [
+                'name' => $rowSubscription['name'],
+                'price' => $rowSubscription['price'] . $currencies[$rowSubscription['currency_id']]['symbol'],
+                'currency' => $currencies[$rowSubscription['currency_id']]['name'],
+                'category' => payerNamesLabel(getCategoriesBySubscription($db, [$rowSubscription])[$rowSubscription['id']] ?? [], array_map(fn($category) => $category['name'], $categories)) ?: ($categories[$rowSubscription['category_id']]['name'] ?? ''),
+                'payer' => payerNamesLabel($allPayerIds, array_map(fn($member) => $member['name'], $household)) ?: ($household[$rowSubscription['payer_user_id']]['name'] ?? ''),
+                'date' => $rowSubscription['end_date'],
+                'url' => $rowSubscription['url'],
+                'notes' => $rowSubscription['notes'],
+                'kind' => 'ending',
+            ];
             $notify[$rowSubscription['payer_user_id']][$i] = $entry;
             foreach ($allPayerIds as $extraPayerId) {
                 if ($extraPayerId != $rowSubscription['payer_user_id']) {
@@ -338,7 +392,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                             }
                         }
 
-                        $mail->Subject = translate('wallos_cancellation_notification', $i18n);
+                        $mail->Subject = cancellationEmailSubject($perUser);
                         $mail->Body = $message;
 
                         if ($mail->send()) {

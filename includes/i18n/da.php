@@ -82,6 +82,9 @@ $i18n = [
     "end_date" => "Slutdato",
     "end_date_info" => "Valgfri. Abonnementet deaktiveres efter denne dag, og betalinger derefter medregnes ikke.",
     "end_date_before_start" => "Slutdatoen kan ikke ligge før startdatoen.",
+    "end_date_reminder" => "Påmindelse om slutdato",
+    "no_reminder" => "Påmind mig ikke",
+    "on_end_date" => "På slutdatoen",
     "inactive" => "Deaktiver abonnement",
     "replaced_with" => "Erstattet med",
     "none" => "Ingen",
@@ -622,6 +625,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, følgende abonnementer skal opsiges:",
     "notification_cancellation_line" => "%s for %s",
     "wallos_cancellation_notification" => "Wallos-opsigelsesnotifikation",
+    "notification_ending_intro" => "Følgende abonnementer udløber snart:",
+    "notification_ending_intro_named" => "%s, følgende abonnementer udløber snart:",
+    "notification_ending_line" => "%1\$s (%2\$s) udløber den %3\$s",
+    "wallos_ending_notification" => "Wallos-notifikation om udløbende abonnement",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Instansnotifikationer",
