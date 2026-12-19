@@ -282,6 +282,12 @@ For any user other than the first (admin) account, the admin also has to enable 
 
 Wallos provides a comprehensive API that allows you to interact with the application programmatically. The API documentation is available at [https://api.wallosapp.com/](https://api.wallosapp.com/).
 
+### MCP Server
+
+AI assistants that support the Model Context Protocol, such as Claude, can list, view, add, edit and delete your subscriptions. Add `https://your-wallos/api/mcp/` as a remote MCP server (Streamable HTTP) and give it your API key from the profile page, as an `Authorization: Bearer <api key>` or `X-API-Key` header. A client that only takes a URL can use `https://your-wallos/api/mcp/?api_key=<api key>`, but the key then ends up in your server's access logs.
+
+The assistant can do whatever the API key can, on that account only. The tools and their arguments are listed in `includes/mcp_server.php`.
+
 ## Contributing
 
 Feel free to open Pull requests with bug fixes and features. I'll do my best to keep an eye on those.  
