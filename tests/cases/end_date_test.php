@@ -222,3 +222,18 @@ wallos_test('end date reminder: the API, export and import keep it', function ()
     wallos_import_user_data($db, 2, json_encode($export), $dir);
     assert_same(3, $db->querySingle('SELECT end_date_notify_days FROM subscriptions WHERE user_id = 2'), 'imported');
 });
+
+wallos_test('webhooks: {{notification_type}} names the kind of notification', function () {
+    $payment = file_get_contents(WALLOS_ROOT . '/endpoints/cronjobs/sendnotifications.php');
+    assert_contains('str_replace("{{notification_type}}", \'payment\', $payload)', $payment, 'payment reminders say payment');
+
+    $cancellation = file_get_contents(WALLOS_ROOT . '/endpoints/cronjobs/sendcancellationnotifications.php');
+    assert_contains('str_replace("{{notification_type}}", $subscription[\'kind\'] ?? \'cancellation\', $payload)', $cancellation,
+        'cancellation and end date reminders say which they are');
+    assert_contains("'kind' => 'cancellation'", $cancellation, 'cancellation entries are marked');
+    assert_contains("'kind' => 'ending'", $cancellation, 'end date entries are marked');
+
+    $test = file_get_contents(WALLOS_ROOT . '/endpoints/notifications/testwebhooknotifications.php');
+    assert_contains('"notification_type" => "payment"', $test, 'the test button fills it in');
+    assert_contains('{{notification_type}}', file_get_contents(WALLOS_ROOT . '/settings.php'), 'listed in the settings');
+});

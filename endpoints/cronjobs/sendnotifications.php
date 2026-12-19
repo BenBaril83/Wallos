@@ -992,6 +992,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                             $payload = str_replace("{{subscription_days_until_payment}}", $subscription['days'], $payload);
                             $payload = str_replace("{{subscription_url}}", $subscription['url'], $payload);
                             $payload = str_replace("{{subscription_notes}}", webhookJsonEscape($subscription['notes']), $payload);
+                            $payload = str_replace("{{notification_type}}", 'payment', $payload);
                 
                             // Initialize cURL for each subscription
                             $ch = curl_init();

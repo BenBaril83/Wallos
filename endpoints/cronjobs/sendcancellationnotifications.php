@@ -671,6 +671,8 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                             $payload = str_replace("{{subscription_date}}", $subscription['date'], $payload);
                             $payload = str_replace("{{subscription_url}}", $subscription['url'], $payload);
                             $payload = str_replace("{{subscription_notes}}", webhookJsonEscape($subscription['notes']), $payload);
+                            // "cancellation" for a cancellation reminder, "ending" for an end date reminder.
+                            $payload = str_replace("{{notification_type}}", $subscription['kind'] ?? 'cancellation', $payload);
                 
                             // Initialize cURL for each subscription
                             $ch = curl_init();
