@@ -44,6 +44,13 @@ while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
     }
 }
 
+// Subscriptions whose end date has passed are over: disable them so they stop
+// counting towards costs and reminders.
+$ended = wallos_disable_ended_subscriptions($db, $currentDate);
+if ($ended > 0) {
+    echo "Disabled " . $ended . " subscription(s) past their end date<br />\n";
+}
+
 $formattedDate = $currentDate->format('Y-m-d');
 
 $deleteQuery = "DELETE FROM last_update_next_payment_date";

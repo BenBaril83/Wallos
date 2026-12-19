@@ -212,6 +212,13 @@ function renderSubscriptionDetails(subscription) {
 
   document.querySelector('#details-next-payment').textContent = detailsFormatDate(subscription.next_payment);
   document.querySelector('#details-start-date').textContent = detailsFormatDate(subscription.start_date) || strings.none;
+  const endDateItem = document.querySelector('#details-end-date-item');
+  if (subscription.end_date) {
+    endDateItem.classList.remove('hide');
+    document.querySelector('#details-end-date').textContent = detailsFormatDate(subscription.end_date);
+  } else {
+    endDateItem.classList.add('hide');
+  }
   const categoryIds = subscription.category_ids && subscription.category_ids.length > 0 ? subscription.category_ids : [subscription.category_id];
   document.querySelector('#details-category').textContent = categoryIds.map(id => lookups.categories[id]).filter(Boolean).join(', ') || strings.none;
 

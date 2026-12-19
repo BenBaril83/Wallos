@@ -177,3 +177,49 @@ function wallos_advance_payment($date, $frequency, $cycle, DateTime $currentDate
     }
     return $next;
 }
+
+/*
+  A subscription can have an end date: the last day it runs. Payments after it
+  are not made, and the subscription is disabled once the day has passed.
+*/
+
+/** The end date as Y-m-d, or null when none is set or the value is not a date. */
+function wallos_end_date($endDate)
+{
+    $endDate = is_string($endDate) ? trim($endDate) : $endDate;
+
+    return wallos_valid_payment_date($endDate) ? $endDate : null;
+}
+
+/** Whether a payment on this date falls after the subscription's end date. */
+function wallos_after_end_date($date, $endDate)
+{
+    $endDate = wallos_end_date($endDate);
+    if ($endDate === null) {
+        return false;
+    }
+    if ($date instanceof DateTimeInterface) {
+        $date = $date->format('Y-m-d');
+    }
+
+    return is_string($date) && $date > $endDate;
+}
+
+/** Whether the subscription's end date has passed. */
+function wallos_subscription_ended($endDate, DateTimeInterface $today)
+{
+    $endDate = wallos_end_date($endDate);
+
+    return $endDate !== null && $endDate < $today->format('Y-m-d');
+}
+
+/** Disables every active subscription whose end date has passed. Returns how many. */
+function wallos_disable_ended_subscriptions($db, DateTimeInterface $today)
+{
+    $stmt = $db->prepare("UPDATE subscriptions SET inactive = 1
+        WHERE inactive = 0 AND end_date IS NOT NULL AND end_date != '' AND end_date < :today");
+    $stmt->bindValue(':today', $today->format('Y-m-d'), SQLITE3_TEXT);
+    $stmt->execute();
+
+    return $db->changes();
+}

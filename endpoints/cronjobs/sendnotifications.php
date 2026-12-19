@@ -366,7 +366,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
         $activeBudgetPeriod = getActiveBudgetPeriod($currentDate, $budgetPeriodType, $budgetPeriodAnchorDate, $budgetPeriodSecondDay);
         $isPeriodStart = $activeBudgetPeriod['start']->format('Y-m-d') === $currentDate->format('Y-m-d');
 
-        $query = "SELECT price, currency_id, next_payment, cycle, frequency, inactive, auto_renew, anchor_date FROM subscriptions WHERE user_id = :userId AND inactive = 0";
+        $query = "SELECT price, currency_id, next_payment, cycle, frequency, inactive, auto_renew, anchor_date, end_date FROM subscriptions WHERE user_id = :userId AND inactive = 0";
         $stmt = $db->prepare($query);
         $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
         $result = $stmt->execute();
@@ -387,7 +387,9 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
 
         $sendPeriodStartSummaryOnly = $periodSummaryAtPeriodStart === 1 && $isPeriodStart;
 
-        $query = "SELECT * FROM subscriptions WHERE user_id = :user_id AND notify = :notify AND inactive = :inactive ORDER BY payer_user_id ASC";
+        // A payment after the subscription's end date will not happen: no reminder for it.
+        $query = "SELECT * FROM subscriptions WHERE user_id = :user_id AND notify = :notify AND inactive = :inactive
+            AND (end_date IS NULL OR end_date = '' OR next_payment <= end_date) ORDER BY payer_user_id ASC";
         $stmt = $db->prepare($query);
         $stmt->bindValue(':user_id', $userId, SQLITE3_INTEGER);
         $stmt->bindValue(':notify', 1, SQLITE3_INTEGER);

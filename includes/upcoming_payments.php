@@ -47,6 +47,7 @@ function get_upcoming_payments($db, $userId, $limit)
           AND next_payment >= date('now')
           AND inactive = 0
           AND cycle != 5
+          AND (end_date IS NULL OR end_date = '' OR next_payment <= end_date)
         ORDER BY next_payment ASC");
     $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
     $result = $stmt->execute();

@@ -30,6 +30,8 @@ For 'add' and 'edit' actions (all optional for 'edit'):
 - notify_days_before: how many days before to send notification (integer).
 - inactive: whether the subscription is inactive (1 or 0).
 - cancellation_date: the cancellation date (YYYY-MM-DD).
+- end_date: the last day the subscription runs (YYYY-MM-DD), empty for none. Not before start_date; ignored for one-time
+  payments. Once it has passed the subscription is disabled, and payments after it are not counted.
 - replacement_subscription_id: the ID of the replacement subscription (integer).
 
 It returns a JSON object with the following properties:
@@ -289,6 +291,33 @@ function validateDate($date, $format = 'Y-m-d') {
     return $d && $d->format($format) === $date;
 }
 
+/** The end date to save: null for none, or exits with an error for a bad one. */
+function validatedEndDate($endDate, $startDate, $cycle)
+{
+    $endDate = trim((string) $endDate);
+    if ($endDate === '' || (int) $cycle === 5) {
+        return null;
+    }
+    if (!validateDate($endDate)) {
+        echo json_encode([
+            'success' => false,
+            'title' => 'Invalid date',
+            'message' => 'Parameter "end_date" must be a valid date in YYYY-MM-DD format.'
+        ]);
+        exit;
+    }
+    if ($startDate && $endDate < $startDate) {
+        echo json_encode([
+            'success' => false,
+            'title' => 'Invalid date',
+            'message' => 'Parameter "end_date" cannot be before "start_date".'
+        ]);
+        exit;
+    }
+
+    return $endDate;
+}
+
 // Themed variant generation piggybacks on the same "remove background"
 // setting: both only make sense for logos we're already reprocessing, and
 // this avoids running pixel classification on every single upload.
@@ -383,6 +412,7 @@ switch ($action) {
         if ($cancellationDate === '') {
             $cancellationDate = null;
         }
+        $endDate = $_POST['end_date'] ?? null;
 
         $replacementSubscriptionId = $_POST['replacement_subscription_id'] ?? null;
         if ($replacementSubscriptionId === '0' || $replacementSubscriptionId === 0 || $replacementSubscriptionId === '' || $inactive === 0) {
@@ -449,6 +479,11 @@ switch ($action) {
                 'message' => 'Parameter "cancellation_date" must be a valid date in YYYY-MM-DD format.'
             ]);
             exit;
+        }
+        $endDate = validatedEndDate($endDate, $startDate, $cycle);
+        // A subscription whose end date has already passed is over.
+        if (wallos_subscription_ended($endDate, new DateTime('today'))) {
+            $inactive = 1;
         }
 
         // Validate Foreign Keys
@@ -549,12 +584,12 @@ switch ($action) {
                             name, logo, price, currency_id, next_payment, cycle, frequency, notes,
                             payment_method_id, payer_user_id, category_id, notify, inactive, url,
                             notify_days_before, user_id, cancellation_date, replacement_subscription_id,
-                            auto_renew, start_date, logo_text_color, logo_variant, folder_id
+                            auto_renew, start_date, logo_text_color, logo_variant, folder_id, end_date
                         ) VALUES (
                             :name, :logo, :price, :currencyId, :nextPayment, :cycle, :frequency, :notes,
                             :paymentMethodId, :payerUserId, :categoryId, :notify, :inactive, :url,
                             :notifyDaysBefore, :userId, :cancellationDate, :replacement_subscription_id,
-                            :autoRenew, :startDate, :logoTextColor, :logoVariant, :folderId
+                            :autoRenew, :startDate, :logoTextColor, :logoVariant, :folderId, :endDate
                         )";
         $stmtInsert = $db->prepare($sqlInsert);
         $stmtInsert->bindParam(':name', $name, SQLITE3_TEXT);
@@ -580,6 +615,7 @@ switch ($action) {
         $stmtInsert->bindParam(':autoRenew', $autoRenew, SQLITE3_INTEGER);
         $stmtInsert->bindParam(':startDate', $startDate, SQLITE3_TEXT);
         $stmtInsert->bindParam(':folderId', $folderId, SQLITE3_INTEGER);
+        $stmtInsert->bindParam(':endDate', $endDate, SQLITE3_TEXT);
 
         if ($stmtInsert->execute()) {
             $newSubscriptionId = $db->lastInsertRowID();
@@ -711,6 +747,11 @@ switch ($action) {
             $cancellationDate = $_POST['cancellation_date'] === '' ? null : $_POST['cancellation_date'];
         }
 
+        $endDate = $subscription['end_date'] ?? null;
+        if (isset($_POST['end_date'])) {
+            $endDate = $_POST['end_date'];
+        }
+
         $replacementSubscriptionId = $subscription['replacement_subscription_id'];
         if (isset($_POST['replacement_subscription_id'])) {
             $replacementSubscriptionId = ($_POST['replacement_subscription_id'] === '' || $_POST['replacement_subscription_id'] === '0' || $_POST['replacement_subscription_id'] === 0) ? null : intval($_POST['replacement_subscription_id']);
@@ -767,6 +808,11 @@ switch ($action) {
                 'message' => 'Parameter "cancellation_date" must be a valid date in YYYY-MM-DD format.'
             ]);
             exit;
+        }
+        $endDate = validatedEndDate($endDate, $startDate, $cycle);
+        // A subscription whose end date has already passed is over.
+        if (wallos_subscription_ended($endDate, new DateTime('today'))) {
+            $inactive = 1;
         }
 
         // Validate Foreign Keys
@@ -899,7 +945,8 @@ switch ($action) {
                             notify_days_before = :notifyDaysBefore,
                             cancellation_date = :cancellationDate,
                             replacement_subscription_id = :replacement_subscription_id,
-                            folder_id = :folderId
+                            folder_id = :folderId,
+                            end_date = :endDate
                        WHERE id = :id AND user_id = :userId";
 
         $stmtUpdate = $db->prepare($sqlUpdate);
@@ -925,6 +972,7 @@ switch ($action) {
         $stmtUpdate->bindParam(':cancellationDate', $cancellationDate, SQLITE3_TEXT);
         $stmtUpdate->bindParam(':replacement_subscription_id', $replacementSubscriptionId, SQLITE3_INTEGER);
         $stmtUpdate->bindParam(':folderId', $folderId, SQLITE3_INTEGER);
+        $stmtUpdate->bindParam(':endDate', $endDate, SQLITE3_TEXT);
         $stmtUpdate->bindParam(':id', $subscriptionId, SQLITE3_INTEGER);
         $stmtUpdate->bindParam(':userId', $userId, SQLITE3_INTEGER);
 

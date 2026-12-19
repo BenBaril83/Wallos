@@ -546,6 +546,14 @@ $subscriptionsView = (isset($_COOKIE['subscriptionsView']) && $_COOKIE['subscrip
       </div>
     </div>
 
+    <div class="form-group" id="end-date-group">
+      <label for="end_date"><?= translate('end_date', $i18n) ?></label>
+      <div class="date-wrapper">
+        <input type="date" id="end_date" name="end_date" autocomplete="off"
+          title="<?= translate('end_date_info', $i18n) ?>">
+      </div>
+    </div>
+
     <div class="form-group">
       <div class="inline">
         <div class="split50">

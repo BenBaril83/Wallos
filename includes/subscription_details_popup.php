@@ -58,6 +58,10 @@ require_once __DIR__ . '/getdbkeys.php';
       <dt><?= translate('start_date', $i18n) ?></dt>
       <dd id="details-start-date"></dd>
     </div>
+    <div class="details-item hide" id="details-end-date-item">
+      <dt><?= translate('end_date', $i18n) ?></dt>
+      <dd id="details-end-date"></dd>
+    </div>
     <div class="details-item">
       <dt><?= translate('category', $i18n) ?></dt>
       <dd id="details-category"></dd>

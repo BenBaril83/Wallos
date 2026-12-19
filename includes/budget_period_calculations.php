@@ -289,6 +289,14 @@ if (!function_exists('getSubscriptionOccurrencesInRange')) {
         $rangeEndDate = createDateAtMidnight($rangeEnd);
         $occurrences = [];
 
+        // Nothing is paid after the subscription's end date.
+        if (!empty($subscription['end_date'])) {
+            $endDate = DateTime::createFromFormat('!Y-m-d', trim($subscription['end_date']));
+            if ($endDate !== false && $endDate < $rangeEndDate) {
+                $rangeEndDate = $endDate;
+            }
+        }
+
         $autoRenew = isset($subscription['auto_renew']) ? (int) $subscription['auto_renew'] === 1 : true;
 
         // A one-time purchase never repeats, so it has no interval to walk: it is
