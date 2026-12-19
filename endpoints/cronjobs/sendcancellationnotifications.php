@@ -8,6 +8,7 @@ require_once 'validate.php';
 require_once __DIR__ . '/../../includes/connect_endpoint_crontabs.php';
 require_once __DIR__ . '/../../includes/ssrf_helper.php';
 require_once __DIR__ . '/../../includes/webhook_helper.php';
+require_once __DIR__ . '/../../includes/webpush_helper.php';
 
 require __DIR__ . '/../../libs/PHPMailer/PHPMailer.php';
 require __DIR__ . '/../../libs/PHPMailer/SMTP.php';
@@ -94,6 +95,8 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
     $discordNotificationsEnabled = false;
     $ntfyNotificationsEnabled = false;
     $webhookNotificationsEnabled = false;
+    $mattermostNotificationsEnabled = false;
+    $pushNotificationsEnabled = false;
 
     // Check if email notifications are enabled and get the settings
     $query = "SELECT * FROM email_notifications WHERE user_id = :userId";
@@ -203,8 +206,50 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
         $webhookNotificationsEnabled = $row['enabled'] && $row['cancelation_payload'] != "";
     }
 
+    // Check if Mattermost notifications are enabled and get the settings
+    $query = "SELECT * FROM mattermost_notifications WHERE user_id = :userId";
+    $stmt = $db->prepare($query);
+    $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
+    $result = $stmt->execute();
+
+    $mattermost = [];
+    if ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+        $mattermostNotificationsEnabled = $row['enabled'];
+        $mattermost['webhook_url'] = $row['webhook_url'];
+        $mattermost['bot_username'] = $row['bot_username'];
+        $mattermost['bot_icon_emoji'] = $row['bot_icon_emoji'];
+    }
+
+    // Check if Push notifications are enabled and get the registered devices
+    $query = "SELECT * FROM push_notifications WHERE user_id = :userId";
+    $stmt = $db->prepare($query);
+    $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
+    $result = $stmt->execute();
+
+    $pushSubscriptions = [];
+    if ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+        $pushNotificationsEnabled = $row['enabled'];
+    }
+
+    if ($pushNotificationsEnabled) {
+        $query = "SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = :userId";
+        $stmt = $db->prepare($query);
+        $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
+        $result = $stmt->execute();
+
+        while ($row = $result->fetchArray(SQLITE3_ASSOC)) {
+            $pushSubscriptions[] = $row;
+        }
+
+        // Enabled, but no device registered yet: nothing to send to.
+        if (empty($pushSubscriptions)) {
+            $pushNotificationsEnabled = false;
+        }
+    }
+
     $notificationsEnabled = $emailNotificationsEnabled || $gotifyNotificationsEnabled || $telegramNotificationsEnabled ||
-        $pushoverNotificationsEnabled || $discordNotificationsEnabled ||$ntfyNotificationsEnabled || $webhookNotificationsEnabled;
+        $pushoverNotificationsEnabled || $discordNotificationsEnabled ||$ntfyNotificationsEnabled || $webhookNotificationsEnabled ||
+        $mattermostNotificationsEnabled || $pushNotificationsEnabled;
 
     // If no notifications are enabled, no need to run
     if (!$notificationsEnabled) {
@@ -639,6 +684,106 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                         }
                         
                         unset($ch);
+                    }
+                }
+            }
+
+            // Mattermost notifications if enabled
+            if ($mattermostNotificationsEnabled) {
+                $ssrf = is_url_safe_for_ssrf($mattermost['webhook_url'], $db, $userId);
+                if (!$ssrf) {
+                    echo "Mattermost notification skipped: URL failed SSRF validation.<br />";
+                } else {
+                    foreach ($notify as $payerUserId => $perUser) {
+                        // Get name of user from household table
+                        $stmt = $db->prepare('SELECT * FROM household WHERE id = :id AND user_id = :ownerId');
+                        $stmt->bindValue(':id', $payerUserId, SQLITE3_INTEGER);
+                        $stmt->bindValue(':ownerId', $userId, SQLITE3_INTEGER);
+                        $result = $stmt->execute();
+                        $user = $result->fetchArray(SQLITE3_ASSOC);
+
+                        $message = buildCancellationMessage($user['name'] ?? '', $perUser);
+
+                        $data_string = json_encode([
+                            'username' => $mattermost['bot_username'],
+                            'icon_emoji' => $mattermost['bot_icon_emoji'],
+                            'text' => mb_convert_encoding($message, 'UTF-8', 'auto'),
+                        ]);
+
+                        $ch = curl_init();
+                        curl_setopt($ch, CURLOPT_URL, $mattermost['webhook_url']);
+                        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
+                        curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
+                        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+                        curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+                        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+                        curl_setopt($ch, CURLOPT_RESOLVE, ["{$ssrf['host']}:{$ssrf['port']}:{$ssrf['ip']}"]);
+
+                        wallos_configure_proxy_for($ch);
+                        $result = curl_exec($ch);
+                        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+                        if ($result === false) {
+                            echo "Error sending Mattermost notifications: " . htmlspecialchars(curl_error($ch), ENT_QUOTES, 'UTF-8') . "<br />";
+                        } elseif ($httpCode >= 400) {
+                            echo "Mattermost API error: HTTP " . (int) $httpCode . "<br />";
+                        } else {
+                            echo "Mattermost Notifications sent<br />";
+                        }
+                        unset($ch);
+                    }
+                }
+            }
+
+            // Push notifications if enabled
+            if ($pushNotificationsEnabled) {
+                $vapidKeys = webpush_get_vapid_keys($db);
+
+                if ($vapidKeys === false) {
+                    echo "Push Notifications not sent: could not load this installation's VAPID keys.<br />";
+                } else {
+                    $adminSettings = wallos_get_admin_settings($db);
+                    $pushSubject = !empty($adminSettings['from_email'])
+                        ? 'mailto:' . $adminSettings['from_email']
+                        : 'mailto:wallos@wallosapp.com';
+
+                    foreach ($notify as $payerUserId => $perUser) {
+                        // Get name of user from household table
+                        $stmt = $db->prepare('SELECT * FROM household WHERE id = :id AND user_id = :ownerId');
+                        $stmt->bindValue(':id', $payerUserId, SQLITE3_INTEGER);
+                        $stmt->bindValue(':ownerId', $userId, SQLITE3_INTEGER);
+                        $result = $stmt->execute();
+                        $user = $result->fetchArray(SQLITE3_ASSOC);
+
+                        $payload = json_encode([
+                            'title' => cancellationEmailSubject($perUser),
+                            'body' => buildCancellationMessage($user['name'] ?? '', $perUser),
+                        ]);
+
+                        // A push subscription belongs to the account signed in
+                        // on that browser, so every device gets each message.
+                        foreach ($pushSubscriptions as $pushSubscription) {
+                            $ssrf = is_url_safe_for_ssrf($pushSubscription['endpoint'], $db, $userId);
+                            if (!$ssrf) {
+                                echo "Push notification skipped: endpoint failed SSRF validation.<br />";
+                                continue;
+                            }
+
+                            $result = webpush_send($pushSubscription, $payload, $vapidKeys, $pushSubject, 2419200, $ssrf);
+
+                            if ($result['prune']) {
+                                // The push service discarded this subscription for good.
+                                $pruneStmt = $db->prepare('DELETE FROM push_subscriptions WHERE id = :id');
+                                $pruneStmt->bindValue(':id', $pushSubscription['id'], SQLITE3_INTEGER);
+                                $pruneStmt->execute();
+                                echo "Push subscription gone, removed.<br />";
+                            } elseif ($result['success']) {
+                                echo "Push Notification sent<br />";
+                            } else {
+                                echo "Error sending Push notification: " . htmlspecialchars(mb_substr((string) ($result['error'] ?? 'unknown error'), 0, 200), ENT_QUOTES, 'UTF-8') . "<br />";
+                            }
+                        }
                     }
                 }
             }

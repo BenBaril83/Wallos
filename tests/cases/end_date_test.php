@@ -237,3 +237,14 @@ wallos_test('webhooks: {{notification_type}} names the kind of notification', fu
     assert_contains('"notification_type" => "payment"', $test, 'the test button fills it in');
     assert_contains('{{notification_type}}', file_get_contents(WALLOS_ROOT . '/settings.php'), 'listed in the settings');
 });
+
+wallos_test('end date reminders: also sent over Mattermost and web push', function () {
+    $source = file_get_contents(WALLOS_ROOT . '/endpoints/cronjobs/sendcancellationnotifications.php');
+    assert_contains('FROM mattermost_notifications', $source, 'Mattermost settings loaded');
+    assert_contains('FROM push_subscriptions', $source, 'registered push devices loaded');
+    assert_contains('$mattermostNotificationsEnabled || $pushNotificationsEnabled', $source, 'either channel alone runs the job');
+    assert_contains('is_url_safe_for_ssrf($mattermost[\'webhook_url\']', $source, 'Mattermost URL checked for SSRF');
+    assert_contains('is_url_safe_for_ssrf($pushSubscription[\'endpoint\']', $source, 'push endpoints checked for SSRF');
+    assert_contains('webpush_send($pushSubscription, $payload', $source, 'push sent through the shared helper');
+    assert_contains("'title' => cancellationEmailSubject(\$perUser)", $source, 'push title says what kind of reminder');
+});
