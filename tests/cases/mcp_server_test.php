@@ -85,6 +85,8 @@ wallos_test('MCP: tools add, view, edit and delete subscriptions of the key\'s a
 
     [$list] = wallos_mcp_tool('list_subscriptions', ['state' => 0]);
     assert_same([$id], array_column($list['subscriptions'] ?? [], 'id'), 'listed');
+    [$list] = wallos_mcp_tool('list_subscriptions', ['category' => [], 'member' => [], 'payment' => []]);
+    assert_same([$id], array_column($list['subscriptions'] ?? [], 'id'), 'empty filters filter nothing');
     [$list] = wallos_mcp_tool('list_subscriptions', [], ['key' => 'key-admin']);
     assert_same([], $list['subscriptions'] ?? null, 'not listed for another account');
 
@@ -107,12 +109,17 @@ wallos_test('MCP: arguments that do not fit are refused before the endpoint runs
         'a wrong type' => ['price' => 'free'] + $valid,
         'a value outside the enum' => ['cycle' => 9] + $valid,
         'a list of the wrong items' => $valid + ['category_id' => ['one']],
+        'a number below its minimum' => ['price' => -5] + $valid,
+        'an integer above its maximum' => ['frequency' => 367] + $valid,
     ];
     foreach ($refused as $case => $arguments) {
         [$response, $isError] = wallos_mcp_tool('add_subscription', $arguments);
         assert_same([false, true], [$response['success'] ?? null, $isError], "$case is a tool error");
     }
     assert_same($before, $db->querySingle('SELECT COUNT(*) FROM subscriptions'), 'nothing added');
+
+    [$response, $isError] = wallos_mcp_tool('get_monthly_cost', ['month' => 13, 'year' => 2030]);
+    assert_same([false, true], [$response['success'] ?? null, $isError], 'a month outside 1-12 is refused');
 
     [$response, $isError] = wallos_mcp_tool('add_subscription', ['next_payment' => 'soon'] + $valid);
     assert_same([false, true, 'Invalid date'], [$response['success'] ?? null, $isError, $response['title'] ?? null], 'what the endpoint refuses is a tool error too');

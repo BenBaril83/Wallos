@@ -248,6 +248,11 @@ function wallos_mcp_value_fits($value, array $schema)
         if ($fits && $value !== null && isset($schema['enum']) && !in_array($value, $schema['enum'], false)) {
             return false;
         }
+        // Not every endpoint checks the bounds, so they are kept here.
+        if ($fits && ($type === 'integer' || $type === 'number')
+            && ($value < ($schema['minimum'] ?? $value) || $value > ($schema['maximum'] ?? $value))) {
+            return false;
+        }
         if ($fits) {
             return true;
         }
@@ -303,6 +308,10 @@ function wallos_mcp_prepare_tool_call($id, array $params, $apiKey)
         }
         if (!wallos_mcp_value_fits($value, $properties[$argument])) {
             wallos_mcp_tool_error($id, "\"$argument\" does not fit: " . $properties[$argument]['description']);
+        }
+        // An empty filter list would reach the endpoint as a filter on nothing.
+        if ($value === [] && ($tool['annotations']['readOnlyHint'] ?? false)) {
+            continue;
         }
         $form[$argument] = wallos_mcp_form_value($argument, $value);
     }
