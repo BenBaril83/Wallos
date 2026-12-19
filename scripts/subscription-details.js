@@ -212,6 +212,25 @@ function renderSubscriptionDetails(subscription) {
 
   document.querySelector('#details-next-payment').textContent = detailsFormatDate(subscription.next_payment);
   document.querySelector('#details-start-date').textContent = detailsFormatDate(subscription.start_date) || strings.none;
+  const endDateItem = document.querySelector('#details-end-date-item');
+  if (subscription.end_date) {
+    endDateItem.classList.remove('hide');
+    let endDateText = detailsFormatDate(subscription.end_date);
+    const reminderDays = subscription.end_date_notify_days;
+    if (reminderDays !== null && reminderDays !== undefined && reminderDays !== '') {
+      const days = Number(reminderDays);
+      if (days === 0) {
+        endDateText += ` · ${strings.on_end_date}`;
+      } else if (days === 1) {
+        endDateText += ` · 1 ${strings.day_before}`;
+      } else {
+        endDateText += ` · ${days} ${strings.days_before}`;
+      }
+    }
+    document.querySelector('#details-end-date').textContent = endDateText;
+  } else {
+    endDateItem.classList.add('hide');
+  }
   const categoryIds = subscription.category_ids && subscription.category_ids.length > 0 ? subscription.category_ids : [subscription.category_id];
   document.querySelector('#details-category').textContent = categoryIds.map(id => lookups.categories[id]).filter(Boolean).join(', ') || strings.none;
 

@@ -182,6 +182,7 @@ function resetForm() {
     closeMultiSelect(id);
   });
   toggleOneTimeCycleUI(false);
+  toggleEndDateReminder();
   closeLogoSearch();
   const deleteButton = document.querySelector("#deletesub");
   deleteButton.style = 'display: none';
@@ -243,6 +244,11 @@ function fillEditFormFields(subscription) {
   nextPament.value = subscription.next_payment;
   const cancellationDate = document.querySelector("#cancellation_date");
   cancellationDate.value = subscription.cancellation_date;
+  const endDate = document.querySelector("#end_date");
+  endDate.value = subscription.end_date ?? "";
+  const endDateNotifyDays = document.querySelector("#end_date_notify_days");
+  endDateNotifyDays.value = subscription.end_date_notify_days ?? "";
+  toggleEndDateReminder();
 
   const notes = document.querySelector("#notes");
   notes.value = subscription.notes;
@@ -1022,6 +1028,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (freq) freq.value = 1;
       const cancellationDate = document.querySelector("#cancellation_date");
       if (cancellationDate) cancellationDate.value = "";
+      const endDate = document.querySelector("#end_date");
+      if (endDate) endDate.value = "";
       const notifyDays = document.querySelector("#notify_days_before");
       if (notifyDays) notifyDays.value = -1;
     }
@@ -1487,6 +1495,7 @@ function toggleOneTimeCycleUI(isOneTime) {
   const labelOnetime = document.querySelector("#next-payment-label-onetime");
   const notificationsGroup = document.querySelector("#notifications-group");
   const notifyDaysCancellationGroup = document.querySelector("#notify-days-cancellation-group");
+  const endDateGroup = document.querySelector("#end-date-group");
   const notificationsCheckbox = document.querySelector("#notifications");
 
   if (isOneTime) {
@@ -1498,6 +1507,7 @@ function toggleOneTimeCycleUI(isOneTime) {
     if (labelOnetime) labelOnetime.style.display = '';
     if (notificationsGroup) notificationsGroup.style.display = 'none';
     if (notifyDaysCancellationGroup) notifyDaysCancellationGroup.style.display = 'none';
+    if (endDateGroup) endDateGroup.style.display = 'none';
     if (notificationsCheckbox) { notificationsCheckbox.checked = false; notificationsCheckbox.disabled = true; }
   } else {
     if (frequencySelect) frequencySelect.style.display = '';
@@ -1508,7 +1518,17 @@ function toggleOneTimeCycleUI(isOneTime) {
     if (labelOnetime) labelOnetime.style.display = 'none';
     if (notificationsGroup) notificationsGroup.style.display = '';
     if (notifyDaysCancellationGroup) notifyDaysCancellationGroup.style.display = '';
+    if (endDateGroup) endDateGroup.style.display = '';
     if (notificationsCheckbox) notificationsCheckbox.disabled = false;
+  }
+}
+
+// The end date reminder only means something once there is an end date.
+function toggleEndDateReminder() {
+  const endDate = document.querySelector("#end_date");
+  const reminder = document.querySelector("#end_date_notify_days");
+  if (endDate && reminder) {
+    reminder.disabled = endDate.value === "";
   }
 }
 

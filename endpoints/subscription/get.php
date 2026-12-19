@@ -41,6 +41,8 @@ if (isset($_SESSION['loggedin']) && $_SESSION['loggedin'] === true) {
             $subscriptionData['url'] = htmlspecialchars_decode($row['url'] ?? "");
             $subscriptionData['notify_days_before'] = $row['notify_days_before'];
             $subscriptionData['cancellation_date'] = $row['cancellation_date'];
+            $subscriptionData['end_date'] = $row['end_date'];
+            $subscriptionData['end_date_notify_days'] = $row['end_date_notify_days'];
             $subscriptionData['replacement_subscription_id'] = $row['replacement_subscription_id'];
             $subscriptionData['paid_at'] = $row['paid_at'];
             $subscriptionData['anchor_date'] = $row['anchor_date'];

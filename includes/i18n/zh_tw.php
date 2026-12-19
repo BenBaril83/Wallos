@@ -79,6 +79,12 @@ $i18n = [
     "automatically_renews" => "自動續訂",
     "manual_renewal" => "手動續訂",
     "start_date" => "開始日期",
+    "end_date" => "結束日期",
+    "end_date_info" => "選填。訂閱會在此日期之後停用，此後的付款不再計入。",
+    "end_date_before_start" => "結束日期不能早於開始日期。",
+    "end_date_reminder" => "結束提醒",
+    "no_reminder" => "不提醒",
+    "on_end_date" => "在結束日期當天",
     "inactive" => "停用訂閱",
     "replaced_with" => "取代為",
     "none" => "無",
@@ -620,6 +626,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s，以下訂閱即將取消：",
     "notification_cancellation_line" => "%s：%s",
     "wallos_cancellation_notification" => "Wallos 取消通知",
+    "notification_ending_intro" => "以下訂閱即將結束：",
+    "notification_ending_intro_named" => "%s，以下訂閱即將結束：",
+    "notification_ending_line" => "%1\$s（%2\$s）將於 %3\$s 結束",
+    "wallos_ending_notification" => "Wallos 訂閱結束通知",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "執行個體通知",

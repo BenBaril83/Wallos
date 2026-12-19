@@ -79,6 +79,12 @@ $i18n = [
     "automatically_renews" => "Renova automaticamente",
     "manual_renewal" => "Renovação Manual",
     "start_date" => "Data de Início",
+    "end_date" => "Data de Fim",
+    "end_date_info" => "Opcional. A subscrição é desativada depois deste dia e nenhum pagamento posterior é contabilizado.",
+    "end_date_before_start" => "A data de fim não pode ser anterior à data de início.",
+    "end_date_reminder" => "Lembrete de fim",
+    "no_reminder" => "Não me lembrar",
+    "on_end_date" => "Na data de fim",
     "inactive" => "Desactivar Subscrição",
     "replaced_with" => "Substituída por",
     "none" => "Nenhuma",
@@ -619,6 +625,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, as seguintes subscrições estão para cancelamento:",
     "notification_cancellation_line" => "%s por %s",
     "wallos_cancellation_notification" => "Notificação de cancelamento do Wallos",
+    "notification_ending_intro" => "As seguintes subscrições terminam em breve:",
+    "notification_ending_intro_named" => "%s, as seguintes subscrições terminam em breve:",
+    "notification_ending_line" => "%1\$s (%2\$s) termina a %3\$s",
+    "wallos_ending_notification" => "Notificação de fim de subscrição do Wallos",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Notificações da instância",

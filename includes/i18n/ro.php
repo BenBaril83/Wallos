@@ -79,6 +79,12 @@ $i18n = [
     "automatically_renews" => "Se reînoiește automat",
     "manual_renewal" => "Reînoire manuală",
     "start_date" => "Dată început",
+    "end_date" => "Dată sfârșit",
+    "end_date_info" => "Opțional. Abonamentul este dezactivat după această zi și nicio plată ulterioară nu este luată în calcul.",
+    "end_date_before_start" => "Data de sfârșit nu poate fi înainte de data de început.",
+    "end_date_reminder" => "Memento de sfârșit",
+    "no_reminder" => "Nu îmi aminti",
+    "on_end_date" => "La data de sfârșit",
     "inactive" => "Dezactivează abonament",
     "replaced_with" => "Înlocuit cu",
     "none" => "Niciunul",
@@ -620,6 +626,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, următoarele abonamente urmează să fie anulate:",
     "notification_cancellation_line" => "%s pentru %s",
     "wallos_cancellation_notification" => "Notificare de anulare Wallos",
+    "notification_ending_intro" => "Următoarele abonamente se încheie în curând:",
+    "notification_ending_intro_named" => "%s, următoarele abonamente se încheie în curând:",
+    "notification_ending_line" => "%1\$s (%2\$s) se încheie pe %3\$s",
+    "wallos_ending_notification" => "Notificare Wallos de încheiere a abonamentului",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Notificările instanței",

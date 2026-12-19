@@ -115,7 +115,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" || $_SERVER["REQUEST_METHOD"] === "GET
         $paymentMethods[$paymentMethod['id']] = $paymentMethod['name'];
     }
 
-    $sql = "SELECT * FROM subscriptions WHERE user_id = :userId AND inactive = 0 ORDER BY next_payment ASC";
+    // A payment after the subscription's end date will not happen.
+    $sql = "SELECT * FROM subscriptions WHERE user_id = :userId AND inactive = 0
+        AND (end_date IS NULL OR end_date = '' OR next_payment <= end_date) ORDER BY next_payment ASC";
 
     $stmt = $db->prepare($sql);
     $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);

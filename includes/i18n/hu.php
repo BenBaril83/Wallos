@@ -79,6 +79,12 @@ $i18n = [
     "automatically_renews" => "Automatikusan megújul", 
     "manual_renewal" => "Kézi megújítás", 
     "start_date" => "Kezdés dátuma", 
+    "end_date" => "Befejezés dátuma",
+    "end_date_info" => "Opcionális. Az előfizetés e nap után inaktívvá válik, és a későbbi fizetések nem számítanak bele.",
+    "end_date_before_start" => "A befejezés dátuma nem lehet korábbi a kezdés dátumánál.",
+    "end_date_reminder" => "Emlékeztető a befejezésről",
+    "no_reminder" => "Ne emlékeztessen",
+    "on_end_date" => "A befejezés napján",
     "inactive" => "Előfizetés letiltása", 
     "replaced_with" => "Kicserélve erre:", 
     "none" => "Nincs", 
@@ -620,6 +626,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, a következő előfizetések lemondása esedékes:",
     "notification_cancellation_line" => "%s: %s",
     "wallos_cancellation_notification" => "Wallos lemondási értesítés",
+    "notification_ending_intro" => "A következő előfizetések hamarosan lejárnak:",
+    "notification_ending_intro_named" => "%s, a következő előfizetések hamarosan lejárnak:",
+    "notification_ending_line" => "%1\$s (%2\$s) lejár: %3\$s",
+    "wallos_ending_notification" => "Wallos értesítés lejáró előfizetésről",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Példány értesítései",

@@ -84,6 +84,12 @@ $i18n = [
     "automatically_renews" => 'Si rinnova automaticamente',
     "manual_renewal" => "Rinnovo manuale",
     "start_date" => 'Data di inizio',
+    "end_date" => "Data di fine",
+    "end_date_info" => "Facoltativo. L'abbonamento viene disattivato dopo questo giorno e nessun pagamento successivo viene conteggiato.",
+    "end_date_before_start" => "La data di fine non può essere precedente alla data di inizio.",
+    "end_date_reminder" => "Promemoria di fine",
+    "no_reminder" => "Non ricordarmelo",
+    "on_end_date" => "Alla data di fine",
     "inactive" => 'Disattiva abbonamento',
     "replaced_with" => 'Sostituito con',
     "none" => 'Nessuno',
@@ -641,6 +647,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, i seguenti abbonamenti sono in scadenza per la cancellazione:",
     "notification_cancellation_line" => "%s per %s",
     "wallos_cancellation_notification" => "Notifica di cancellazione Wallos",
+    "notification_ending_intro" => "I seguenti abbonamenti stanno per terminare:",
+    "notification_ending_intro_named" => "%s, i seguenti abbonamenti stanno per terminare:",
+    "notification_ending_line" => "%1\$s (%2\$s) termina il %3\$s",
+    "wallos_ending_notification" => "Notifica di fine abbonamento Wallos",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Notifiche dell'istanza",

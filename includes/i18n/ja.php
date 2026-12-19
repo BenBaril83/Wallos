@@ -81,6 +81,12 @@ $i18n = [
     "automatically_renews" => "自動更新",
     "manual_renewal" => "手動更新",
     "start_date" => "開始日",
+    "end_date" => "終了日",
+    "end_date_info" => "任意。この日を過ぎるとサブスクリプションは無効になり、それ以降の支払いは計上されません。",
+    "end_date_before_start" => "終了日を開始日より前にすることはできません。",
+    "end_date_reminder" => "終了日のリマインダー",
+    "no_reminder" => "通知しない",
+    "on_end_date" => "終了日当日",
     "inactive" => "サブスクリプションを無効にする",
     "replaced_with" => "置き換え先",
     "none" => "なし",
@@ -625,6 +631,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%sさん、次のサブスクリプションが解約の時期です：",
     "notification_cancellation_line" => "%s：%s",
     "wallos_cancellation_notification" => "Wallos 解約通知",
+    "notification_ending_intro" => "次のサブスクリプションはまもなく終了します：",
+    "notification_ending_intro_named" => "%s さん、次のサブスクリプションはまもなく終了します：",
+    "notification_ending_line" => "%1\$s（%2\$s）は %3\$s に終了します",
+    "wallos_ending_notification" => "Wallos サブスクリプション終了通知",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "インスタンスの通知",

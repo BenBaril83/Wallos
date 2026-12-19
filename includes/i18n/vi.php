@@ -79,6 +79,12 @@ $i18n = [
     "automatically_renews" => "Tự động gia hạn",
     "manual_renewal" => "Gia hạn thủ công",
     "start_date" => "Ngày bắt đầu",
+    "end_date" => "Ngày kết thúc",
+    "end_date_info" => "Tùy chọn. Gói đăng ký bị vô hiệu hóa sau ngày này và không tính khoản thanh toán nào sau đó.",
+    "end_date_before_start" => "Ngày kết thúc không thể trước ngày bắt đầu.",
+    "end_date_reminder" => "Nhắc nhở ngày kết thúc",
+    "no_reminder" => "Không nhắc tôi",
+    "on_end_date" => "Vào ngày kết thúc",
     "inactive" => "Vô hiệu hóa đăng ký",
     "replaced_with" => "Thay thế bằng",
     "none" => "Không",
@@ -618,6 +624,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, các gói đăng ký sau sắp bị hủy:",
     "notification_cancellation_line" => "%s với giá %s",
     "wallos_cancellation_notification" => "Thông báo hủy của Wallos",
+    "notification_ending_intro" => "Các gói đăng ký sau sắp kết thúc:",
+    "notification_ending_intro_named" => "%s, các gói đăng ký sau sắp kết thúc:",
+    "notification_ending_line" => "%1\$s (%2\$s) kết thúc vào %3\$s",
+    "wallos_ending_notification" => "Thông báo Wallos về gói đăng ký sắp kết thúc",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Thông báo của hệ thống",

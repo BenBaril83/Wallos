@@ -79,6 +79,12 @@ $i18n = [
     "automatically_renews" => "Renouvellement automatique",
     "manual_renewal" => "Renouvellement manuel",
     "start_date" => "Date de début",
+    "end_date" => "Date de fin",
+    "end_date_info" => "Facultatif. L'abonnement est désactivé après ce jour, et aucun paiement ultérieur n'est comptabilisé.",
+    "end_date_before_start" => "La date de fin ne peut pas être antérieure à la date de début.",
+    "end_date_reminder" => "Rappel de fin",
+    "no_reminder" => "Ne pas me le rappeler",
+    "on_end_date" => "À la date de fin",
     "inactive" => "Désactiver l'abonnement",
     "replaced_with" => "Remplacé par",
     "none" => "Aucun",
@@ -621,6 +627,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, les abonnements suivants arrivent à résiliation :",
     "notification_cancellation_line" => "%s pour %s",
     "wallos_cancellation_notification" => "Notification de résiliation Wallos",
+    "notification_ending_intro" => "Les abonnements suivants se terminent bientôt :",
+    "notification_ending_intro_named" => "%s, les abonnements suivants se terminent bientôt :",
+    "notification_ending_line" => "%1\$s (%2\$s) se termine le %3\$s",
+    "wallos_ending_notification" => "Notification de fin d'abonnement Wallos",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Notifications de l'instance",

@@ -58,6 +58,10 @@ require_once __DIR__ . '/getdbkeys.php';
       <dt><?= translate('start_date', $i18n) ?></dt>
       <dd id="details-start-date"></dd>
     </div>
+    <div class="details-item hide" id="details-end-date-item">
+      <dt><?= translate('end_date', $i18n) ?></dt>
+      <dd id="details-end-date"></dd>
+    </div>
     <div class="details-item">
       <dt><?= translate('category', $i18n) ?></dt>
       <dd id="details-category"></dd>
@@ -121,6 +125,7 @@ $detailsLookups = [
     'on_due_date' => translate('on_due_date', $i18n),
     'day_before' => translate('day_before', $i18n),
     'days_before' => translate('days_before', $i18n),
+    'on_end_date' => translate('on_end_date', $i18n),
     'none' => translate('none', $i18n),
     'paid' => translate('paid', $i18n),
   ],

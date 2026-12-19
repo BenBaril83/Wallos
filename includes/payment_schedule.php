@@ -177,3 +177,71 @@ function wallos_advance_payment($date, $frequency, $cycle, DateTime $currentDate
     }
     return $next;
 }
+
+/*
+  A subscription can have an end date: the last day it runs. Payments after it
+  are not made, and the subscription is disabled once the day has passed.
+*/
+
+/** The end date as Y-m-d, or null when none is set or the value is not a date. */
+function wallos_end_date($endDate)
+{
+    $endDate = is_string($endDate) ? trim($endDate) : $endDate;
+
+    return wallos_valid_payment_date($endDate) ? $endDate : null;
+}
+
+/** Whether the subscription's end date has passed. */
+function wallos_subscription_ended($endDate, DateTimeInterface $today)
+{
+    $endDate = wallos_end_date($endDate);
+
+    return $endDate !== null && $endDate < $today->format('Y-m-d');
+}
+
+/** Disables every active subscription whose end date has passed. Returns how many. */
+function wallos_disable_ended_subscriptions($db, DateTimeInterface $today)
+{
+    $stmt = $db->prepare("UPDATE subscriptions SET inactive = 1
+        WHERE inactive = 0 AND end_date IS NOT NULL AND end_date != '' AND end_date < :today");
+    $stmt->bindValue(':today', $today->format('Y-m-d'), SQLITE3_TEXT);
+    $stmt->execute();
+
+    return $db->changes();
+}
+
+/** How long before its end date a subscription can be set to send a reminder. */
+const WALLOS_END_DATE_NOTIFY_MAX_DAYS = 180;
+
+/** The reminder setting to save: days before the end date, or null for no reminder. */
+function wallos_end_date_notify_days($days, $endDate)
+{
+    if (wallos_end_date($endDate) === null || !(is_int($days) || is_string($days))
+        || !preg_match('/^[0-9]+$/D', (string) $days)) {
+        return null;
+    }
+    $days = (int) $days;
+
+    return $days <= WALLOS_END_DATE_NOTIFY_MAX_DAYS ? $days : null;
+}
+
+/** Active subscriptions of a user whose end date reminder is due today. */
+function wallos_subscriptions_ending_notice_due($db, $userId, DateTimeInterface $today)
+{
+    $stmt = $db->prepare("SELECT * FROM subscriptions
+        WHERE user_id = :userId AND inactive = 0 AND cycle != 5
+          AND end_date IS NOT NULL AND end_date != '' AND end_date_notify_days IS NOT NULL
+          AND end_date_notify_days >= 0
+          AND date(end_date, '-' || end_date_notify_days || ' days') = :today
+        ORDER BY payer_user_id ASC");
+    $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
+    $stmt->bindValue(':today', $today->format('Y-m-d'), SQLITE3_TEXT);
+    $result = $stmt->execute();
+
+    $rows = [];
+    while ($result && ($row = $result->fetchArray(SQLITE3_ASSOC))) {
+        $rows[] = $row;
+    }
+
+    return $rows;
+}

@@ -79,6 +79,12 @@ $i18n = [
     "automatically_renews" => "Diperpanjang secara otomatis",
     "manual_renewal" => "Perpanjangan Manual",
     "start_date" => "Tanggal Mulai",
+    "end_date" => "Tanggal Berakhir",
+    "end_date_info" => "Opsional. Langganan dinonaktifkan setelah hari ini, dan pembayaran setelahnya tidak dihitung.",
+    "end_date_before_start" => "Tanggal berakhir tidak boleh sebelum tanggal mulai.",
+    "end_date_reminder" => "Pengingat Tanggal Berakhir",
+    "no_reminder" => "Jangan ingatkan saya",
+    "on_end_date" => "Pada tanggal berakhir",
     "inactive" => "Nonaktifkan Langganan",
     "replaced_with" => "Diganti dengan",
     "none" => "Tidak ada",
@@ -618,6 +624,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, langganan berikut akan segera dibatalkan:",
     "notification_cancellation_line" => "%s sebesar %s",
     "wallos_cancellation_notification" => "Notifikasi pembatalan Wallos",
+    "notification_ending_intro" => "Langganan berikut akan segera berakhir:",
+    "notification_ending_intro_named" => "%s, langganan berikut akan segera berakhir:",
+    "notification_ending_line" => "%1\$s (%2\$s) berakhir pada %3\$s",
+    "wallos_ending_notification" => "Notifikasi Langganan Berakhir Wallos",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Notifikasi instans",

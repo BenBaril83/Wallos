@@ -46,7 +46,7 @@ Wallos is a powerful, open-source, and self-hostable web application designed to
 
 ## Features
 
-- Subscription Management: Keep track of your recurring subscriptions and payments, ensuring you never miss a due date.
+- Subscription Management: Keep track of your recurring subscriptions and payments, ensuring you never miss a due date. Give a fixed-term subscription an end date and Wallos stops counting it once it is over.
 - Category Management: Organize your expenses into customizable categories, enabling you to gain insights into your spending habits.
 - Multi-Currency support: Wallos supports multiple currencies, allowing you to manage your finances in the currency of your choice.
 - Currency Conversion: Integrates with the Fixer API so you can get exchange rates and see all your subscriptions on your main currency.
@@ -57,7 +57,7 @@ Wallos is a powerful, open-source, and self-hostable web application designed to
 - Mobile view: Wallos on the go.
 - Android app: use Wallos on your phone, on its own or connected to your server. [Get it on Google Play](https://play.google.com/store/apps/details?id=com.wallosapp.android).
 - Statistics: Another perspective into your spendings.
-- Notifications:  Wallos supports multiple notification methods (email, discord, pushover, telegram, gotify and webhooks). Get notified about your upcoming payments.
+- Notifications:  Wallos supports multiple notification methods (email, discord, pushover, telegram, gotify and webhooks). Get notified about your upcoming payments, cancellation dates and subscriptions that are about to end.
 - Multi Language support.
 - OIDC with OAuth
 - AI Recommendations with ChatGPT, Gemini, OpenRouter, a local Ollama or any OpenAI-compatible API

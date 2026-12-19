@@ -1074,7 +1074,8 @@ $upcomingPaymentsLimit = normalize_upcoming_payments_limit($settings['upcoming_p
                             <i class="fa-solid fa-circle-info"></i> <?= translate('variables_available', $i18n) ?>:
                             {{days_until}}, {{subscription_name}}, {{subscription_price}}, {{subscription_currency}},
                             {{subscription_category}}, {{subscription_date}}, {{subscription_payer}},
-                            {{subscription_days_until_payment}}, {{subscription_notes}}, {{subscription_url}}
+                            {{subscription_days_until_payment}}, {{subscription_notes}}, {{subscription_url}},
+                            {{notification_type}} (payment, cancellation, ending)
                         </p>
                         <p>
                     </div>

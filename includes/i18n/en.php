@@ -84,6 +84,12 @@ $i18n = [
     "automatically_renews" => "Automatically renews",
     "manual_renewal" => "Manual Renewal",
     "start_date" => "Start Date",
+    "end_date" => "End Date",
+    "end_date_info" => "Optional. The subscription is disabled after this day, and no payment after it is counted.",
+    "end_date_before_start" => "The end date cannot be before the start date.",
+    "end_date_reminder" => "End Date Reminder",
+    "no_reminder" => "Don't remind me",
+    "on_end_date" => "On the end date",
     "inactive" => "Disable Subscription",
     "replaced_with" => "Replaced with",
     "none" => "None",
@@ -617,6 +623,10 @@ $i18n = [
     "notification_cancellation_intro_named" => "%s, the following subscriptions are up for cancellation:",
     "notification_cancellation_line" => "%s for %s",
     "wallos_cancellation_notification" => "Wallos Cancellation Notification",
+    "notification_ending_intro" => "The following subscriptions are ending soon:",
+    "notification_ending_intro_named" => "%s, the following subscriptions are ending soon:",
+    "notification_ending_line" => "%1\$s (%2\$s) ends on %3\$s",
+    "wallos_ending_notification" => "Wallos Subscription Ending Notification",
 
     // Instance notification settings on the admin page
     "instance_notifications" => "Instance Notifications",

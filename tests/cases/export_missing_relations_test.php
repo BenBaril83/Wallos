@@ -16,10 +16,10 @@ wallos_test('CSV export tolerates subscriptions without payer, payment method or
     $rows = [
         ['name' => 'Full', 'next_payment' => '2026-11-01', 'auto_renew' => 1, 'category_id' => 2, 'payment_method_id' => 3,
          'payer_user_id' => 4, 'currency_id' => 5, 'price' => 10, 'notes' => 'n', 'url' => '', 'inactive' => 0, 'notify' => 0,
-         'cancellation_date' => null],
+         'cancellation_date' => null, 'end_date' => null],
         ['name' => 'API', 'next_payment' => '2026-11-01', 'auto_renew' => 0, 'category_id' => 99, 'payment_method_id' => null,
          'payer_user_id' => null, 'currency_id' => 5, 'price' => 5, 'notes' => null, 'url' => '', 'inactive' => 0, 'notify' => 0,
-         'cancellation_date' => null],
+         'cancellation_date' => null, 'end_date' => null],
     ];
 
     set_error_handler(function ($severity, $message) { throw new ErrorException($message, 0, $severity); });
