@@ -191,20 +191,6 @@ function wallos_end_date($endDate)
     return wallos_valid_payment_date($endDate) ? $endDate : null;
 }
 
-/** Whether a payment on this date falls after the subscription's end date. */
-function wallos_after_end_date($date, $endDate)
-{
-    $endDate = wallos_end_date($endDate);
-    if ($endDate === null) {
-        return false;
-    }
-    if ($date instanceof DateTimeInterface) {
-        $date = $date->format('Y-m-d');
-    }
-
-    return is_string($date) && $date > $endDate;
-}
-
 /** Whether the subscription's end date has passed. */
 function wallos_subscription_ended($endDate, DateTimeInterface $today)
 {
@@ -230,13 +216,8 @@ const WALLOS_END_DATE_NOTIFY_MAX_DAYS = 180;
 /** The reminder setting to save: days before the end date, or null for no reminder. */
 function wallos_end_date_notify_days($days, $endDate)
 {
-    if (wallos_end_date($endDate) === null || $days === null || $days === '') {
-        return null;
-    }
-    if (is_string($days) && !preg_match('/^[0-9]+$/D', $days)) {
-        return null;
-    }
-    if (!is_int($days) && !is_string($days)) {
+    if (wallos_end_date($endDate) === null || !(is_int($days) || is_string($days))
+        || !preg_match('/^[0-9]+$/D', (string) $days)) {
         return null;
     }
     $days = (int) $days;

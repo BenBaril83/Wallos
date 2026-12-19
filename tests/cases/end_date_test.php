@@ -12,15 +12,11 @@ wallos_test('end date: the migration adds the column once', function () {
     assert_true($db->querySingle("SELECT COUNT(*) FROM pragma_table_info('subscriptions') WHERE name = 'end_date'") === 1, 'running it again changes nothing');
 });
 
-wallos_test('end date: helpers tell a payment after the end, and an ended subscription', function () {
+wallos_test('end date: helpers read the date and tell an ended subscription', function () {
     $today = new DateTime('2027-03-10');
     assert_same(null, wallos_end_date(''), 'empty is none');
     assert_same(null, wallos_end_date('2027-02-30'), 'not a date is none');
     assert_same('2027-03-10', wallos_end_date('2027-03-10'), 'a date is kept');
-
-    assert_same(false, wallos_after_end_date('2027-04-01', null), 'no end date, nothing is after it');
-    assert_same(false, wallos_after_end_date('2027-03-10', '2027-03-10'), 'a payment on the end date is made');
-    assert_same(true, wallos_after_end_date(new DateTime('2027-03-11'), '2027-03-10'), 'the day after is not');
 
     assert_same(false, wallos_subscription_ended(null, $today), 'no end date never ends');
     assert_same(false, wallos_subscription_ended('2027-03-10', $today), 'still runs on its last day');
@@ -142,6 +138,8 @@ wallos_test('end date reminder: the setting is kept only with an end date and in
     assert_same(null, wallos_end_date_notify_days('-1', '2027-06-30'), 'negative refused');
     assert_same(null, wallos_end_date_notify_days('181', '2027-06-30'), 'too far ahead refused');
     assert_same(null, wallos_end_date_notify_days('7 days', '2027-06-30'), 'not a number refused');
+    assert_same(null, wallos_end_date_notify_days(null, '2027-06-30'), 'null is no reminder');
+    assert_same(null, wallos_end_date_notify_days(['7'], '2027-06-30'), 'an array is refused');
 });
 
 wallos_test('end date reminder: due on the day its notice period starts', function () {

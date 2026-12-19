@@ -562,7 +562,7 @@ $subscriptionsView = (isset($_COOKIE['subscriptionsView']) && $_COOKIE['subscrip
             <option value="0"><?= translate('on_end_date', $i18n) ?></option>
             <option value="1">1 <?= translate('day_before', $i18n) ?></option>
             <?php
-            for ($i = 2; $i <= 180; $i++) {
+            for ($i = 2; $i <= WALLOS_END_DATE_NOTIFY_MAX_DAYS; $i++) {
               ?>
               <option value="<?= $i ?>" <?= $i === 7 ? 'selected' : '' ?>><?= $i ?> <?= translate('days_before', $i18n) ?></option>
               <?php
